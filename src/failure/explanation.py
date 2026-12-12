@@ -57,7 +57,7 @@ class ExplanationGenerator:
         # Root cause
         explanation.append(f"\n2. ROOT CAUSE IDENTIFIED")
         explanation.append(f"   Step: {root_cause_analysis.root_step_name}")
-        explanation.append(f"   Confidence: {root_cause_analysis.root_cause_confidence:.2%}")
+        explanation.append(f"   Root Candidate Score: {root_cause_analysis.root_cause_confidence:.3f}")
         explanation.append(f"   Reasoning: {root_cause_analysis.reasoning}")
         
         # Propagation
@@ -98,7 +98,7 @@ class ExplanationGenerator:
         """
         return (
             f"{root_cause_analysis.root_step_name} is the likely root cause "
-            f"(RCC={root_cause_analysis.root_cause_confidence:.2%}). "
+            f"(RCS={root_cause_analysis.root_cause_confidence:.3f}). "
             f"The error affected subsequent steps and contributed to the final failure "
             f"(severity={failure.severity:.2%}). "
         )

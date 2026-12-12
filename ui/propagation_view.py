@@ -287,7 +287,7 @@ def render():
         with col3:
             st.metric("Active Transmission Paths", len(analysis.paths))
         with col4:
-            st.metric("Root Cause Confidence (RCC)", f"{root_cause.root_cause_confidence:.1%}")
+            st.metric("Root Candidate Score (RCS)", f"{root_cause.root_cause_confidence:.3f}")
         
         st.divider()
         
@@ -314,7 +314,7 @@ def render():
             st.write(f"**Root Step:** `{root_cause.root_step_name}` | **Span ID:** `{root_cause.root_span_id}`")
             st.write(f"**Reasoning:** {root_cause.reasoning}")
         with col_rcc:
-            st.metric("Root Cause Confidence", f"{root_cause.root_cause_confidence:.1%}")
+            st.metric("Root Candidate Score", f"{root_cause.root_cause_confidence:.3f}")
             if root_cause.evidence:
                 st.caption(f"Local Severity: {root_cause.evidence.get('local_severity', 0.0):.2f}")
                 st.caption(f"Downstream Impact: {root_cause.evidence.get('downstream_impact', 0.0):.2f}")

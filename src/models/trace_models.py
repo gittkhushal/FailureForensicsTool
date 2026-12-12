@@ -21,6 +21,9 @@ class SpanStatus(str, Enum):
     TIMEOUT = "timeout"
 
 
+Status = SpanStatus
+
+
 class Span(BaseModel):
     """Record of a single pipeline step execution."""
     model_config = ConfigDict(arbitrary_types_allowed=True)

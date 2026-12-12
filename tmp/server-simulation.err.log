@@ -1,0 +1,18 @@
+INFO:     Started server process [9396]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+Failure detected in classification: score=0.50
+JSON parse attempt 1/2 failed: Unable to extract valid JSON from response. Response: {
+  "entities": [
+    {
+      "type": "person",
+      "context": "AWS user"
+    },
+    {
+      "type": "organization",
+      "context": "AWS"
+    },
+    {
+      "type": "organization",
+      "context"...

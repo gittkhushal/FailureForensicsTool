@@ -95,6 +95,9 @@ class Pipeline:
         self.name = name
         self.steps: Dict[str, PipelineStep] = {}
         self.step_order: list[str] = []
+        # Optional instrumentation hook used by controlled fault benchmarks.
+        # It runs after a step executes and before its output is sent downstream.
+        self.step_output_hook = None
         self.logger = logging.getLogger(f"{__name__}.{name}")
     
     def add_step(self, step: PipelineStep, position: Optional[int] = None) -> None:
@@ -116,6 +119,18 @@ class Pipeline:
             self.step_order.insert(position, step.name)
         
         self.logger.info(f"Added step: {step.name}")
+
+    @staticmethod
+    def _source_document(input_data: Any) -> str:
+        """Extract the original document once for downstream grounding."""
+        if isinstance(input_data, str):
+            return input_data
+        if isinstance(input_data, dict):
+            for key in ("document", "text", "raw_text", "input", "content"):
+                value = input_data.get(key)
+                if isinstance(value, str) and value.strip():
+                    return value
+        return str(input_data)
     
     def execute(self, input_data: Any) -> tuple[Any, Trace]:
         """
@@ -137,6 +152,8 @@ class Pipeline:
         )
         
         current_data = input_data
+        source_document = self._source_document(input_data)
+        prior_outputs: List[Dict[str, Any]] = []
         start_time = datetime.now()
         
         try:
@@ -157,12 +174,20 @@ class Pipeline:
                 
                 try:
                     # Validate input
-                    step_input = StepInput(data=current_data)
+                    step_input = StepInput(
+                        data=current_data,
+                        metadata={
+                            "source_document": source_document,
+                            "prior_outputs": list(prior_outputs),
+                        },
+                    )
                     step.validate_input(step_input)
                     
                     # Execute step
                     step_start = datetime.now()
                     step_output = step.execute(step_input)
+                    if self.step_output_hook is not None:
+                        step_output = self.step_output_hook(step_name, step_output)
                     step_duration = (datetime.now() - step_start).total_seconds() * 1000
                     
                     # Validate output
@@ -176,6 +201,7 @@ class Pipeline:
                     span.completed_at = datetime.now()
                     
                     current_data = step_output.data
+                    prior_outputs.append({"step_name": step_name, "output": step_output.data})
                     
                     self.logger.info(
                         f"Step {step_name} completed in {step_duration:.2f}ms "

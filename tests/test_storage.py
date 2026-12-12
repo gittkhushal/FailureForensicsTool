@@ -63,6 +63,18 @@ class TestTraceRepository:
         repo.delete("t1")
         assert repo.get("t1") is None
 
+    def test_writing_diagnostics_round_trip(self, temp_db):
+        trace = Trace(trace_id="writing-1", pipeline_name="proofreading_document", metadata={"quality_status": "partial", "evaluation_errors": [{"span_id": "s1", "error": "offline"}]})
+        trace.add_span(Span(span_id="s1", trace_id=trace.trace_id, step_name="writing_review", step_index=0,
+                            prompt="Review this sentence", raw_response='{"issues": []}'))
+        repo = TraceRepository(temp_db)
+        repo.save(trace)
+        restored = repo.get(trace.trace_id)
+        assert restored.metadata == trace.metadata
+        assert restored.created_at == trace.created_at
+        assert restored.spans[0].prompt == "Review this sentence"
+        assert restored.spans[0].raw_response == '{"issues": []}'
+
 
 class TestFailureRepository:
     """Test failure repository operations."""

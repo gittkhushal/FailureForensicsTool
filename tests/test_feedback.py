@@ -4,6 +4,7 @@ import pytest
 import tempfile
 import json
 from pathlib import Path
+from unittest.mock import Mock
 
 from src.feedback.dataset import EvaluationDataset
 from src.feedback.regression import RegressionRunner
@@ -201,6 +202,34 @@ class TestRegressionRunner:
         results = runner.run(cases)
         
         assert isinstance(results, list)
+
+    def test_compare_runs_rejects_regressions(self):
+        """A higher average score cannot approve a patch that breaks a passing case."""
+        runner = RegressionRunner()
+        case = EvaluationCase(
+            case_id="c1", trace_id="t1", original_input={"text": "input"},
+            failing_step="extraction", incorrect_output={}, corrected_output={},
+            failure_type="hallucination", root_cause_step="extraction",
+        )
+        baseline = [RegressionResult(run_id="b1", case_id="c1", passed=True, score=0.80)]
+        adapted = [RegressionResult(run_id="a1", case_id="c1", passed=False, score=0.90)]
+        runner.run = Mock(side_effect=[baseline, adapted])
+
+        report = runner.compare_runs([case], adapted_pipeline=Mock(), recommendations=[])
+
+        assert report.adaptation_accepted is False
+        assert report.regressions_introduced == 1
+        assert "regression" in report.rollback_reason.lower()
+
+    def test_structured_scores_require_correct_values(self):
+        runner = RegressionRunner()
+
+        score = runner._calculate_score(
+            {"category": "financial", "confidence": 0.2},
+            {"category": "security", "confidence": 0.9},
+        )
+
+        assert score < 0.5
 
 
 class TestIntegration:

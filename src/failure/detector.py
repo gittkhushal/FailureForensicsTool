@@ -41,8 +41,27 @@ class FailureDetector:
             List of detected failures
         """
         failures = []
+        evaluation_errors = {
+            item.get("span_id"): item
+            for item in trace.metadata.get("evaluation_errors", [])
+            if isinstance(item, dict) and item.get("span_id")
+        }
         
         for span in trace.spans:
+            if span.span_id in evaluation_errors:
+                error = evaluation_errors[span.span_id]
+                failures.append(Failure(
+                    failure_id=str(uuid.uuid4()),
+                    trace_id=trace.trace_id,
+                    span_id=span.span_id,
+                    step_name=span.step_name,
+                    failure_type=FailureType.LLM_ERROR,
+                    severity=1.0,
+                    judge_score=0.0,
+                    description=f"Semantic evaluation unavailable: {error.get('error', 'unknown provider error')}",
+                    evidence={"evaluation_error": error.get("error"), "stage": "judge"},
+                ))
+                continue
             if span.judge_score is not None and span.judge_score < self.threshold:
                 failure = Failure(
                     failure_id=str(uuid.uuid4()),

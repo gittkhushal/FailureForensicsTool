@@ -181,51 +181,22 @@ class AdaptiveOptimizer:
         # 1. Intake step
         pipeline.add_step(IntakeStep())
         
-        # 2. Extraction step with adaptation
-        extraction = ExtractionStep()
-        if "extraction" in rec_map:
-            rec = rec_map["extraction"]
-            orig_exec = extraction.execute
-            prefix = rec.prompt_guideline_prefix
-            
-            def adapted_extraction(step_input, orig=orig_exec, p=prefix):
-                if isinstance(step_input.data, dict) and "document" in step_input.data:
-                    step_input.data["document"] = f"{p}\n\nDocument: {step_input.data['document']}"
-                elif isinstance(step_input.data, str):
-                    step_input.data = f"{p}\n\nDocument: {step_input.data}"
-                return orig(step_input)
-                
-            extraction.execute = adapted_extraction
-        pipeline.add_step(extraction)
-        
-        # 3. Classification step with adaptation
-        classification = ClassificationStep()
-        if "classification" in rec_map:
-            rec = rec_map["classification"]
-            orig_exec = classification.execute
-            prefix = rec.prompt_guideline_prefix
-            
-            def adapted_classification(step_input, orig=orig_exec, p=prefix):
-                if isinstance(step_input.data, dict) and "document" in step_input.data:
-                    step_input.data["document"] = f"{p}\n\nDocument: {step_input.data['document']}"
-                return orig(step_input)
-                
-            classification.execute = adapted_classification
-        pipeline.add_step(classification)
-        
-        # 4. Summarization step with adaptation
-        summarization = SummarizationStep()
-        if "summarization" in rec_map:
-            rec = rec_map["summarization"]
-            orig_exec = summarization.execute
-            prefix = rec.prompt_guideline_prefix
-            
-            def adapted_summarization(step_input, orig=orig_exec, p=prefix):
-                if isinstance(step_input.data, dict) and "document" in step_input.data:
-                    step_input.data["document"] = f"{p}\n\nDocument: {step_input.data['document']}"
-                return orig(step_input)
-                
-            summarization.execute = adapted_summarization
-        pipeline.add_step(summarization)
+        def configured(step_type, factory):
+            rec = rec_map.get(step_type)
+            if not rec:
+                return factory()
+            # Prompt and decoding options belong to the step, not to mutable input.
+            # This keeps source data intact and works for every pipeline position.
+            options = dict(rec.parameter_adjustments)
+            if "max_tokens" in options:
+                options["num_predict"] = options.pop("max_tokens")
+            options.pop("model_tier", None)  # model routing is selected by the caller
+            options.pop("min_length_factor", None)  # prompt mandate carries this constraint
+            options.pop("input_validation", None)
+            return factory(prompt_prefix=rec.prompt_guideline_prefix, generation_options=options)
+
+        pipeline.add_step(configured("extraction", ExtractionStep))
+        pipeline.add_step(configured("classification", ClassificationStep))
+        pipeline.add_step(configured("summarization", SummarizationStep))
         
         return pipeline

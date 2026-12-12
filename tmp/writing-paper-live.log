@@ -1,0 +1,13 @@
+{
+  "provider": "ollama",
+  "model": "qwen2.5:7b-instruct",
+  "elapsed_seconds": 19.14,
+  "reference_checks": 20,
+  "reference_checks_passed": 20,
+  "clean_controls": 4,
+  "clean_controls_preserved": 4,
+  "missed_edits": 0,
+  "off_reference_edits": 0
+}
+Quality status: completed
+Remaining issues: 0

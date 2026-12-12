@@ -6,6 +6,7 @@ Provides:
 """
 
 import logging
+import re
 import uuid
 from typing import List
 from datetime import datetime
@@ -152,6 +153,16 @@ class RegressionRunner:
             1 for b, a in zip(baseline_results, adapted_results)
             if not b.passed and a.passed
         )
+        regressions_introduced = sum(
+            1 for b, a in zip(baseline_results, adapted_results)
+            if b.passed and not a.passed
+        )
+        score_gain = adapt_avg_score - base_avg_score
+        accepted = score_gain > 0 and regressions_introduced == 0
+        rollback_reason = None if accepted else (
+            "No measurable score improvement" if score_gain <= 0
+            else f"Introduced {regressions_introduced} regression(s) in previously passing cases"
+        )
         
         detailed = []
         for i, (b, a) in enumerate(zip(baseline_results, adapted_results)):
@@ -175,8 +186,11 @@ class RegressionRunner:
             pass_rate_gain=(adapt_passed - base_passed) / total,
             baseline_avg_score=base_avg_score,
             adapted_avg_score=adapt_avg_score,
-            score_gain=adapt_avg_score - base_avg_score,
+            score_gain=score_gain,
             cases_fixed=cases_fixed,
+            regressions_introduced=regressions_introduced,
+            adaptation_accepted=accepted,
+            rollback_reason=rollback_reason,
             recommendations_applied=recommendations,
             detailed_results=detailed,
         )
@@ -210,26 +224,43 @@ class RegressionRunner:
         if not actual or not expected:
             return 0.0
         
-        # If both are dictionaries, calculate key + value overlap
+        # Compare structured outputs recursively.  A matching schema without
+        # matching values must not receive a high regression score.
         if isinstance(actual, dict) and isinstance(expected, dict):
-            common_keys = set(actual.keys()) & set(expected.keys())
             if not expected:
+                return 1.0 if not actual else 0.0
+            return sum(
+                self._calculate_score(actual[key], value) if key in actual else 0.0
+                for key, value in expected.items()
+            ) / len(expected)
+
+        if isinstance(actual, list) and isinstance(expected, list):
+            if not expected:
+                return 1.0 if not actual else 0.0
+            if not actual:
                 return 0.0
-            key_score = len(common_keys) / len(expected)
-            return min(1.0, max(0.0, key_score))
+            # Each expected item receives credit for its strongest actual match.
+            return sum(max(self._calculate_score(item, target) for item in actual) for target in expected) / len(expected)
+
+        if isinstance(actual, (int, float)) and isinstance(expected, (int, float)):
+            denominator = max(abs(float(expected)), 1.0)
+            return max(0.0, 1.0 - abs(float(actual) - float(expected)) / denominator)
         
         # Convert to strings for comparison
         actual_str = str(actual).lower().strip()
         expected_str = str(expected).lower().strip()
         
-        actual_words = set(actual_str.split())
-        expected_words = set(expected_str.split())
+        actual_words = set(re.findall(r"\b\w+\b", actual_str))
+        expected_words = set(re.findall(r"\b\w+\b", expected_str))
         
         if not expected_words:
             return 0.0
         
         overlap = len(actual_words & expected_words)
-        score = overlap / len(expected_words)
+        # F1 penalizes both missing expected terms and unsupported extras.
+        precision = overlap / len(actual_words) if actual_words else 0.0
+        recall = overlap / len(expected_words)
+        score = (2 * precision * recall / (precision + recall)) if precision + recall else 0.0
         
         return min(1.0, max(0.0, score))
     

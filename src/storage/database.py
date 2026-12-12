@@ -15,6 +15,19 @@ from typing import Optional
 logger = logging.getLogger(__name__)
 
 
+def _adapt_datetime(value):
+    """Store datetimes as portable ISO-8601 text instead of sqlite defaults."""
+    return value.isoformat()
+
+
+def _convert_datetime(value):
+    return __import__("datetime").datetime.fromisoformat(value.decode("utf-8"))
+
+
+sqlite3.register_adapter(__import__("datetime").datetime, _adapt_datetime)
+sqlite3.register_converter("DATETIME", _convert_datetime)
+
+
 class Database:
     """SQLite database management."""
     
@@ -37,7 +50,7 @@ class Database:
         Returns:
             SQLite connection
         """
-        conn = sqlite3.connect(str(self.db_path))
+        conn = sqlite3.connect(str(self.db_path), detect_types=sqlite3.PARSE_DECLTYPES)
         conn.row_factory = sqlite3.Row
         return conn
     
@@ -59,7 +72,7 @@ class Database:
                     metadata TEXT
                 )
             """)
-            
+
             # Spans table
             cursor.execute("""
                 CREATE TABLE IF NOT EXISTS spans (
@@ -152,6 +165,11 @@ class Database:
                     FOREIGN KEY (case_id) REFERENCES evaluation_cases(case_id)
                 )
             """)
+
+            cursor.execute("CREATE INDEX IF NOT EXISTS idx_spans_trace_id ON spans(trace_id)")
+            cursor.execute("CREATE INDEX IF NOT EXISTS idx_failures_trace_id ON failures(trace_id)")
+            cursor.execute("CREATE INDEX IF NOT EXISTS idx_propagation_failure_id ON propagation(failure_id)")
+            cursor.execute("CREATE INDEX IF NOT EXISTS idx_regression_runs_case_id ON regression_runs(case_id)")
             
             conn.commit()
             self.logger.info("Database schema initialized")

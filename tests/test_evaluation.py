@@ -61,10 +61,31 @@ class TestJudge:
         
         assert result.passed is False
         assert result.overall_score == 0.0
+        assert result.evaluation_error == "LLM error"
 
 
 class TestEvaluator:
     """Test Evaluator orchestrator."""
+
+    def test_downstream_judge_compares_with_original_and_rejects_missing_score(self):
+        llm = Mock(model="local")
+        llm.generate_json.return_value = {"reasoning": "missing number"}
+        trace = Trace(trace_id="source-check", input_data={"raw_text": "Event was cancelled."})
+        span = Span(trace_id=trace.trace_id, span_id="summary", step_name="summarization",
+                    step_index=3, input_data={"category": "event"},
+                    output_data={"executive_summary": "The event occurred."})
+        trace.add_span(span)
+        evaluator = Evaluator(judge=Judge(llm=llm, review_mode="source"))
+        evaluator.evaluate_trace(trace)
+        prompt = llm.generate_json.call_args.args[0]
+        assert all(value in prompt for value in ("Event was cancelled.", "category", "The event occurred."))
+        assert trace.spans[0].judge_score is None
+        assert trace.metadata["evaluation_errors"][0]["span_id"] == "summary"
+        llm.generate_json.return_value = {"overall_score": 0.25, "pass": True,
+            "criteria_scores": {"factual_support": 0.25, "task_correctness": 0.25, "completeness": 1.0}}
+        result, = evaluator.evaluate_trace(trace)
+        assert not result.passed
+        assert "evaluation_errors" not in trace.metadata
     
     def test_evaluator_initialization(self):
         """Test evaluator initialization."""
@@ -117,6 +138,7 @@ class TestEvaluator:
         trace.add_span(span1)
         trace.add_span(span2)
         
+        trace.add_span(Span(span_id="auto", trace_id="t1", step_name="intake",step_index=0,judge_score=1.0))
         score = evaluator.get_overall_score(trace)
         assert abs(score - 0.85) < 0.01
     
@@ -129,6 +151,21 @@ class TestEvaluator:
         score = evaluator.get_overall_score(trace)
         
         assert score == 1.0
+
+    def test_evaluator_keeps_provider_errors_out_of_semantic_scores(self):
+        judge = Mock()
+        judge.evaluate.return_value = JudgeResult(
+            span_id="", step_name="extraction", overall_score=0.0,
+            passed=False, evaluation_error="Ollama unavailable",
+        )
+        evaluator = Evaluator(judge=judge)
+        trace = Trace(trace_id="t1", pipeline_name="test")
+        trace.add_span(Span(span_id="s1", trace_id="t1", step_name="extraction", step_index=0))
+
+        evaluator.evaluate_trace(trace)
+
+        assert trace.spans[0].judge_score is None
+        assert trace.metadata["evaluation_errors"][0]["error"] == "Ollama unavailable"
 
 
 class TestScoring:

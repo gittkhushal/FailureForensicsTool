@@ -1,0 +1,97 @@
+INFO:     Started server process [2160]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+JSON parse attempt 1/2 failed: Unable to extract valid JSON from response. Response: {
+  "entities": [
+    {
+      "type": "person",
+      "context": "Patient: Robert H. Miller"
+    },
+    {
+      "type": "person",
+      "context": "Robert H. Miller"
+    },
+    {
+      "type": "person...
+JSON parse attempt 2/2 failed: Unable to extract valid JSON from response. Response: {
+  "entities": [
+    {
+      "type": "Person",
+      "context": "Patient: Robert H. Miller",
+      "confidence": 1
+    },
+    {
+      "type": "Person",
+      "context": "Robert H. Miller",
+      "con...
+Failed to parse JSON after 2 attempts. Last response: {
+  "entities": [
+    {
+      "type": "Person",
+      "context": "Patient: Robert H. Miller",
+      "confidence": 1
+    },
+    {
+      "type": "Person",
+      "context": "Robert H. Miller",
+      "con...
+LLM extraction failed: Failed to parse JSON after 2 attempts. Last response: {
+  "entities": [
+    {
+      "type": "Person",
+      "context": "Patient: Robert H. Miller",
+      "confidence": 1
+    },
+    {
+      "type": "Person",
+      "context": "Robert H. Miller",
+      "con..., using fallback
+JSON parse attempt 1/2 failed: Unable to extract valid JSON from response. Response: {
+  "entities": [
+    {
+      "type": "person",
+      "context": "Patient: Robert H. Miller"
+    },
+    {
+      "type": "person",
+      "context": "Robert H. Miller"
+    },
+    {
+      "type": "person...
+JSON parse attempt 2/2 failed: Unable to extract valid JSON from response. Response: {
+  "entities": [
+    {
+      "type": "person",
+      "context": "Patient: Robert H. Miller"
+    },
+    {
+      "type": "person",
+      "context": "Robert H. Miller"
+    },
+    {
+      "type": "person...
+Failed to parse JSON after 2 attempts. Last response: {
+  "entities": [
+    {
+      "type": "person",
+      "context": "Patient: Robert H. Miller"
+    },
+    {
+      "type": "person",
+      "context": "Robert H. Miller"
+    },
+    {
+      "type": "person...
+LLM extraction failed: Failed to parse JSON after 2 attempts. Last response: {
+  "entities": [
+    {
+      "type": "person",
+      "context": "Patient: Robert H. Miller"
+    },
+    {
+      "type": "person",
+      "context": "Robert H. Miller"
+    },
+    {
+      "type": "person..., using fallback

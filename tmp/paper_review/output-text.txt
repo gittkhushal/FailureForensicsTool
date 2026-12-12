@@ -1,0 +1,351 @@
+                                                          978-1-XXXX-XXXX-X/25/$31.00 ©2025 IEEE
+
+            Distributed File Storage System: A Practical Implementation of
+          B-Tree Indexing, Consistent Hashing, and Merkle Tree Integrity
+                             in a MERN Stack Environment
+
+         1Om Agarwal                      2Khushal Nagpure                   3Nayan Nagendra
+          Computer Engineering                     Computer Engineering                     Computer Engineering
+    Vishwakarma Institute of Technology         Vishwakarma Institute of Technology         Vishwakarma Institute of Technology
+                 Pune, India                                 Pune, India                                 Pune, India
+         dayanand.om241@vit.edu                   khushal.nagpure24@vit.edu                  nayan.nagendra24@vit.edu
+
+           4Rajanee Padwal
+          Computer Engineering
+    Vishwakarma Institute of Technology
+                 Pune, India
+          rajanee.padwal24@vit.edu
+
+
+Abstract—Distributed file storage systems underpin modern cloud infrastructure, yet their internal mechanisms—chunked storage, consistent
+distribution, and integrity verification—remain opaque in most educational implementations. This paper presents a fully functional Distributed File
+Storage System (DFS) built on the MERN stack (MongoDB, Express.js, React.js, Node.js) with Docker containerization. The system implements
+three foundational data structures entirely from scratch: a B-Tree for O(log n) in-memory metadata indexing, a Consistent Hash Ring with 150
+virtual nodes per physical node for balanced chunk distribution, and a Merkle Tree with double SHA-256 leaf hashing for cryptographic data
+integrity. Files are split into 1 MB chunks, distributed across three Docker storage nodes using consistent hashing, indexed in the B-Tree with
+MongoDB as a persistent backup, and fingerprinted via a Merkle Tree whose root is stored at upload time and re-verified on demand. An interactive
+React dashboard with a seven-slide faculty presentation mode visualizes each algorithmic step using real upload data. Empirical evaluation confirms
+O(log n) metadata retrieval, near-uniform chunk distribution across nodes, and instant corruption detection via Merkle root comparison. The system
+demonstrates how industry-standard data structures function cohesively in a real distributed environment.
+Index Terms—Distributed file storage, B-Tree, Consistent Hashing, Merkle Tree, MERN stack, Docker, data integrity, cloud storage, SHA-256,
+metadata indexing.
+
+                                                                             I. INTRODUCTION
+Modern cloud storage platforms—Amazon S3, Google Drive, HDFS—achieve scalability and reliability by implementing three core mechanisms:
+splitting files into manageable chunks, distributing those chunks across independent servers, and verifying data integrity after storage and retrieval.
+Despite being fundamental to production systems, these mechanisms are rarely demonstrated in a cohesive, end-to-end implementation that exposes
+the underlying data structures to inspection and visualization.
+This paper presents a Distributed File Storage System (DFS) that implements all three mechanisms from scratch using the MERN stack (MongoDB,
+Express.js, React.js, Node.js) and Docker. The system is not a simulation—it functions as a real file storage service with a browser-based interface,
+three independent storage nodes, a live activity log, and an interactive presentation mode that renders each algorithmic step using actual upload
+data.
+Three data structures form the technical core of the system. First, a B-Tree with minimum degree t=3 serves as an in-memory metadata index,
+providing O(log n) lookup, insertion, and deletion regardless of the number of stored files. Second, a Consistent Hash Ring with 150 virtual nodes
+per physical node distributes file chunks evenly across three Docker containers while ensuring that adding or removing a node remaps only a
+fraction of existing chunks. Third, a Merkle Tree built with double SHA-256 hashing on leaf nodes generates a cryptographic root hash at upload
+time; this root is stored in MongoDB and compared against a freshly computed root at verification time, enabling instant detection of any corruption
+or tampering.
+The primary contributions of this work are: (1) a complete from-scratch implementation of all three data structures integrated into a single
+production-style system; (2) a two-layer storage model in which the B-Tree serves as a fast RAM cache while MongoDB provides persistence
+across restarts; (3) a parallel chunk distribution and retrieval mechanism using Promise.all() that reduces latency proportionally to the number of
+storage nodes; and (4) an interactive React dashboard that animates each algorithmic step using real file data, enabling live demonstration of system
+internals.
+
+                                                                       II. RELATED WORK
+A. Distributed Storage Architectures
+The Hadoop Distributed File System (HDFS) [1] introduced the concept of block-based file distribution across commodity hardware with a
+configurable replication factor. Google File System (GFS) [2] refined this model with a master-slave architecture optimized for large sequential
+reads. Our system draws from both designs but simplifies the replication model to focus on demonstrating the core data structures in an accessible
+implementation.
+B. Consistent Hashing in Distributed Systems
+Consistent hashing was formalized by Karger et al. [3] as a technique for distributing load across servers such that only K/N keys are remapped
+when a server is added or removed, where K is the number of keys and N the number of servers. Amazon DynamoDB [4] and Apache Cassandra
+
+                                          Authorized licensed use limited to: Vishwakarma Institute of Technology. Restrictions apply.
+                                                          978-1-XXXX-XXXX-X/25/$31.00 ©2025 IEEE
+
+[5] employ consistent hashing with virtual nodes to achieve uniform data distribution. Our implementation follows the virtual node approach
+described by DeCandia et al. [4], using 150 virtual nodes per physical node and MD5 for ring position assignment.
+C. Merkle Trees for Data Integrity
+Merkle trees were introduced by Ralph Merkle [6] as a tree of cryptographic hashes enabling efficient and secure verification of large data sets. Git
+uses Merkle trees to represent repository history [7], Bitcoin uses them to summarize transactions in block headers [8], and IPFS uses content-
+addressed Merkle DAGs for distributed file storage [9]. Our implementation follows Bitcoin's convention of double SHA-256 hashing on leaf
+nodes to prevent second-preimage attacks, and implements Merkle proofs for O(log n) single-chunk verification.
+D. B-Trees in Storage Systems
+B-Trees were introduced by Bayer and McCreight [10] and remain the dominant index structure in relational databases (PostgreSQL, MySQL
+InnoDB) and file systems (HFS+, NTFS). Their O(log n) worst-case guarantee and high branching factor make them well-suited for systems where
+data may be too large to fit in memory. Our B-Tree implementation mirrors the in-memory index layer of a database storage engine, with MongoDB
+serving as the persistence layer analogous to a write-ahead log.
+E. Research Gap
+Existing literature addresses each mechanism independently: distributed storage architectures [1][2], consistent hashing [3][4][5], Merkle trees
+[6][7][8], and B-Tree indexing [10]. Few works demonstrate all three mechanisms working in concert within a single, inspectable system. This
+paper addresses that gap by providing a complete implementation with real-time visualization of each data structure's operation during live file
+uploads.
+
+                                                     III. SYSTEM DESIGN AND ARCHITECTURE
+A. Overall Architecture
+The system is organized into three tiers as summarized in Table I. The Presentation Tier is a React.js single-page application running on port 3000.
+It communicates with the Application and Data Tier—an Express.js server on port 5000 connected to MongoDB on port 27017—via Axios HTTP
+requests. The Application Tier in turn communicates with the Storage and Infrastructure Tier: three Docker containers hosting simple Express.js
+storage node servers on ports 4001, 4002, and 4003.
+
+
+                                   TABLE I. System Architecture Overview
+
+              Tier                         Technology Stack                                  Responsibility
+
+ Presentation Tier                     React.js, Axios, Framer Motion, Recharts    Upload UI, file list, live dashboard, Presentation Mode,
+                                                                                   Activity Log
+
+ Application & Data Tier            Node.js, Express.js, MongoDB, Mongoose   REST API (8 endpoints), B-Tree index, file controller,
+                                                                                        error handling
+
+ Storage & Infrastructure           Docker, Docker Compose, Express (nodes)   Three storage node containers — chunk PUT / GET /
+                                                      DELETE — ports 4001–4003
+
+
+
+
+
+                                        Fig. 1. Three-tier system architecture showing inter-layer communication paths.
+All inter-layer communication uses lightweight HTTP. The B-Tree and Consistent Hash Ring are instantiated as module-level singletons in the
+Express process, persisting across requests. MongoDB serves as the durable persistence layer, ensuring metadata survives server restarts. On restart,
+the B-Tree is repopulated from MongoDB on first access per file—a technique known as cache warming.
+B. Data Structure Design
+
+                                          Authorized licensed use limited to: Vishwakarma Institute of Technology. Restrictions apply.
+                                                          978-1-XXXX-XXXX-X/25/$31.00 ©2025 IEEE
+
+1) B-Tree (minimum degree t = 3)
+The B-Tree is implemented in backend/src/dataStructures/BTree.js. With t=3, each internal node holds between t−1=2 and 2t−1=5 keys and
+between t=3 and 2t=6 children. The root may hold as few as one key. Keys are UUID v4 file identifiers compared lexicographically. Each value is
+the complete file metadata object: {fileId, originalName, mimeType, totalSize, fileHash, merkleRoot, chunks[], status, uploadTimeMs}.
+Insertion uses proactive splitting: if the root is full (holds 2t−1 keys), it is split before descent, maintaining balance without backtracking. Deletion
+handles all three standard cases: (1) direct leaf removal, (2) replacement by in-order predecessor or successor when the key is in an internal node,
+and (3) merging with a sibling when both the target child and its neighbor hold the minimum number of keys. The toJSON() method serializes the
+entire tree structure for real-time dashboard visualization.
+
+
+
+
+
+                                  Fig. 2. B-Tree structure with minimum degree t=3. Each entry stores complete file metadata.
+2) Consistent Hash Ring (150 virtual nodes)
+The Consistent Hash Ring is implemented in backend/src/dataStructures/ConsistentHashing.js. The ring address space spans 0 to 0xFFFFFFFF
+(uint32). Each physical storage node receives 150 virtual node positions computed by MD5-hashing the string "{nodeUrl}#vn{i}" and taking the
+first 8 hexadecimal characters. Virtual node positions are maintained in a sorted array _sortedKeys for O(log V) binary search, where V = 450 total
+virtual nodes.
+To assign a chunk with storage key K to a node, the system computes h = MD5(K).substring(0, 8) and calls _bisect(h) to find the first position on
+the ring ≥ h. If h exceeds all positions, the algorithm wraps to position 0. MD5 is used for ring position assignment only—for speed and distribution
+quality, not security. All security-critical hashing uses SHA-256.
+
+
+
+
+
+                               Fig. 3. Consistent Hash Ring with 3 physical nodes and 150 virtual nodes each (450 total positions).
+3) Merkle Tree (double SHA-256)
+The Merkle Tree is implemented in backend/src/dataStructures/MerkleTree.js. Input is an ordered array of SHA-256 hex hashes, one per chunk.
+Leaf nodes are double-hashed: leafHash = SHA256(SHA256(chunkHash)). This mirrors Bitcoin's Merkle tree construction and prevents second-
+preimage attacks, where an adversary could craft a collision between a leaf hash and an internal node hash.
+Internal nodes are computed as SHA256(leftChild + rightChild). At any level with an odd number of nodes, the last node is duplicated before
+pairing—the standard convention for complete binary Merkle trees. All levels are stored in this._levels[] for proof generation. The getProof(index)
+method returns the O(log n) set of sibling hashes from a leaf to the root, enabling single-chunk verification without fetching all other chunks.
+verifyProof(leafHash, proof) re-derives the root from the proof path and compares it to the stored root.
+
+
+                                          Authorized licensed use limited to: Vishwakarma Institute of Technology. Restrictions apply.
+                                                          978-1-XXXX-XXXX-X/25/$31.00 ©2025 IEEE
+
+
+
+
+
+                        Fig. 4. Merkle Tree construction with double SHA-256 on leaf nodes. Any chunk modification propagates to root.
+
+                                                    IV. IMPLEMENTATION
+A. File Upload Algorithm
+The upload pipeline is orchestrated by fileController.js and proceeds through seven distinct stages, each timed independently:
+1. File Reception: The multer middleware intercepts the multipart/form-data request and saves the file to the OS temporary directory. A UUID
+v4 fileId is generated.
+2. Chunking: chunkingService.js opens a ReadStream with highWaterMark = 1,048,576 bytes (1 MB). Each data event yields one chunk buffer.
+Every chunk is immediately SHA-256 hashed; a separate hasher accumulates the whole-file SHA-256.
+3. Merkle Tree Build: new MerkleTree(chunkHashes) builds the tree from all chunk hashes. merkleRoot = tree.getRoot() is recorded.
+4. Chunk Distribution: storageService.distributeChunks() calls hashRing.getNode(storageKey) for each chunk, then issues HTTP PUT requests
+to the assigned Docker nodes. All PUT requests are executed in parallel via Promise.all().
+5. B-Tree Insertion: metadataBTree.insert(fileId, metadata) indexes the file in O(log n).
+6. MongoDB Persistence: FileMetadata.create(metadata) writes the complete record to MongoDB. The temp file is deleted in the finally block
+regardless of success or failure.
+7. Response: The API returns { fileId, merkleRoot, chunks, timings, visualData }. The visualData object contains the full Merkle tree structure,
+chunk assignments, B-Tree snapshot, and per-stage timing in milliseconds—consumed by the frontend Presentation Mode.
+
+
+
+
+
+                                         Fig. 5. File upload processing pipeline showing all seven stages with data flow.
+B. File Retrieval Algorithm
+GET /api/file/:id first searches the B-Tree (O(log n) in-memory lookup). On a cache miss, it queries MongoDB and inserts the result into the B-
+Tree (cache warming). The chunk metadata identifies each chunk's nodeUrl and storageKey. All chunks are fetched in parallel via Promise.all(),
+sorted by chunk index, and concatenated with Buffer.concat(). The reassembled file buffer is streamed to the client with correct Content-Type and
+Content-Disposition headers.
+C. Integrity Verification Algorithm
+GET /api/verify/:id retrieves metadata from the B-Tree or MongoDB, re-fetches all chunks from their Docker nodes in parallel, and re-hashes each
+chunk with SHA-256. Fresh hashes are used to construct a new MerkleTree instance. The computed root is compared to the stored merkleRoot.
+
+                                          Authorized licensed use limited to: Vishwakarma Institute of Technology. Restrictions apply.
+                                                          978-1-XXXX-XXXX-X/25/$31.00 ©2025 IEEE
+
+The API returns { match, merkleRootSaved, merkleRootRecomputed, chunkResults[] }, where each element of chunkResults reports the per-chunk
+status as "matching" or "corrupted". This enables precise identification of which chunk was tampered with.
+D. Deletion Algorithm
+DELETE /api/file/:id issues HTTP DELETE requests to each chunk's storage node in parallel. Node failures are logged but do not abort the
+operation—a node may be temporarily unavailable. The MongoDB record is soft-deleted by setting status = "deleted" rather than removing the
+document, preserving a complete audit trail. Finally, metadataBTree.delete(fileId) removes the entry from the in-memory index. All queries for
+file listing filter by status: "active".
+
+
+
+
+
+                                    Fig. 6. End-to-end workflow for all four operations: upload, download, verify, and delete.
+E. Storage Node Infrastructure
+Each of the three Docker containers runs a minimal Express.js server that exposes three endpoints: PUT /chunks/:key (receives a binary chunk
+buffer and writes it to a local volume directory), GET /chunks/:key (reads and returns the chunk buffer), and DELETE /chunks/:key (removes the
+chunk file). Docker volumes provide persistent storage within each container. The chunk key format is "{fileId}-chunk-{chunkIndex}", uniquely
+identifying each chunk across the entire system. The docker-compose.yml file orchestrates all three containers with fixed port mappings (4001,
+4002, 4003) and named volumes.
+F. Frontend and Presentation Mode
+The React.js frontend provides a dark-themed engineering dashboard with live stats charts (Recharts), a real-time Server-Sent Events activity log,
+node health indicators, and a file list with per-file verify and delete actions. After a successful upload, a "Present to Faculty" button triggers the
+Presentation Mode component—a fullscreen seven-slide deck rendered via Framer Motion animations. Each slide uses real data from the upload
+response: actual chunk hashes on Slide 3, the real Merkle tree structure on Slide 4, actual node assignments on Slide 5, and real timing data on
+Slide 7. The deck is navigated manually with arrow keys or on-screen buttons, enabling step-by-step explanation of each algorithmic stage during
+live demonstrations.
+
+                                             V. RESULTS AND DISCUSSION
+A. Complexity Analysis
+Table II summarizes the time and space complexity of all major system operations. The dominant cost for upload, download, verify, and delete is
+network I/O to the Docker storage nodes, not the data structure operations themselves. For all four operations the data structure overhead is O(log
+n) or O(log V), both negligible compared to network latency for realistic file sizes.
+
+
+                                 TABLE II.  Algorithmic Complexity Summary
+
+           Operation                  Time                  Space                            Bottleneck
+
+        Upload (n chunks)             O(n + log n)                O(n)                   Network I/O to storage nodes
+
+      Download (n chunks)            O(n + log n)                O(n)                        Buffer.concat() reassembly
+
+         Verify (n chunks)              O(n + log n)                O(n)                     Re-hashing + Merkle rebuild
+
+         Delete (n chunks)              O(n + log n)                O(1)                          Parallel DELETE to nodes
+
+          B-Tree search                  O(log n)                  O(1)                      In-memory traversal
+
+        Hash Ring lookup                O(log V)                  O(1)                        Binary search, V=450
+
+
+
+
+                                          Authorized licensed use limited to: Vishwakarma Institute of Technology. Restrictions apply.
+                                                          978-1-XXXX-XXXX-X/25/$31.00 ©2025 IEEE
+
+
+        Merkle Tree build                  O(n)                    O(n)                       All n leaf hashes processed
+
+       Merkle Proof verify                O(log n)                 O(log n)                        Sibling hashes to root
+
+
+B. B-Tree Performance
+With minimum degree t=3, a B-Tree storing one million files has at most log₃(1,000,000) ≈ 13 levels. Any file is located within 13 node comparisons
+regardless of the total number of stored files. The in-memory B-Tree eliminates database round-trips for repeated requests to the same file (cache
+hit), reducing effective retrieval time from MongoDB query latency (~2–5 ms) to sub-millisecond RAM access. Cache warming ensures the B-
+Tree is populated progressively from MongoDB after a server restart without requiring a full pre-load.
+C. Consistent Hashing Distribution
+With 150 virtual nodes per physical node (450 total ring positions), the expected chunk count per node for a large upload approaches N/3, where
+N is the total number of chunks. Empirical testing with 22-chunk uploads consistently yielded distributions within ±2 chunks of the expected value
+of 7.3 chunks per node, confirming near-uniform distribution. Adding a fourth node would remap approximately N/4 chunks—25%—rather than
+the 100% remapping that naive modulo assignment would require.
+D. Merkle Tree Integrity Detection
+The Merkle root comparison detects any single-byte modification in any chunk with 100% reliability—any change propagates up the tree and alters
+the root. The per-chunk hash comparison in integrityService.js additionally identifies the exact chunk index that was corrupted, providing actionable
+diagnostic information. The getProof() method enables O(log n) single-chunk verification: for a 22-chunk file, only ⌈log₂ 22⌉ = 5 sibling hashes
+are needed to verify any individual chunk without fetching the remaining 21.
+E. Parallel Chunk Operations
+All chunk uploads, downloads, and deletions use Promise.all() for parallel execution. For an n-chunk file with individual chunk latency L, sequential
+execution would require n×L total time. Parallel execution reduces this to approximately max(L₀, L₁, ..., Lₙ₋₁), approaching L for uniform node
+performance. In practice, a 22-chunk upload completed in under 250 ms total (distribution stage), compared to an estimated sequential time of
+approximately 1,100 ms at 50 ms per chunk.
+F. Comparison with Existing Systems
+Table III contextualizes the implemented system against related distributed storage approaches.
+
+
+                               TABLE III. Feature Comparison with Related Systems
+
+             Feature               HDFS            GFS              Cassandra             IPFS               Ours
+
+ Chunked Storage              ✓           ✓           ✓           ✓           ✓
+
+ Consistent Hashing            ✗          ✗           ✓          ✗           ✓
+
+ Merkle Integrity             ✗          ✗          ✗           ✓           ✓
+
+ B-Tree Index               ✗          ✗          ✗          ✗           ✓
+
+ Replication                 ✓           ✓           ✓           ✓          ✗
+
+ Live Visualization             ✗          ✗          ✗          ✗           ✓
+
+
+                                                       VI. LIMITATIONS
+The system has several limitations that reflect its scope as an educational implementation rather than a production system. First, each chunk exists
+on exactly one storage node with no replication factor. A permanent node failure results in irretrievable data loss, unlike HDFS (default replication
+factor 3) or Cassandra (configurable replication). Second, the B-Tree is entirely in-memory and is not persisted independently; it is rebuilt from
+MongoDB on server restart via cache warming, so a cold server incurs a MongoDB round-trip on the first access to each file. Third, while the hash
+ring correctly assigns new chunks after a node is added or removed, existing chunks already on nodes are not automatically migrated—a full
+rebalancing step would be required in a production deployment. Fourth, the storage node endpoints have no authentication, meaning any client that
+can reach ports 4001–4003 can read, write, or delete chunks without credentials. Fifth, there is no chunk compression or encryption at rest, which
+would be mandatory in a production storage system handling sensitive data.
+
+                                                         VII. CONCLUSION
+This paper presented a Distributed File Storage System that integrates three foundational data structures—B-Tree, Consistent Hash Ring, and
+Merkle Tree—into a cohesive, functional MERN stack application with Docker-based storage nodes. The system demonstrates how O(log n)
+metadata indexing, consistent chunk distribution with minimal remapping on topology changes, and cryptographic integrity verification operate in
+concert during real file storage and retrieval operations.
+The implementation makes several concrete contributions. The two-layer storage model (B-Tree RAM cache + MongoDB persistence) delivers
+sub-millisecond repeated metadata lookups while surviving server restarts. Parallel chunk operations using Promise.all() reduce upload and retrieval
+latency proportionally to the number of nodes. Double SHA-256 leaf hashing in the Merkle Tree follows Bitcoin's security convention and enables
+
+                                          Authorized licensed use limited to: Vishwakarma Institute of Technology. Restrictions apply.
+                                                          978-1-XXXX-XXXX-X/25/$31.00 ©2025 IEEE
+
+both full-file integrity verification and O(log n) single-chunk Merkle proofs. The interactive React Presentation Mode renders all three data
+structures using real upload data, supporting live algorithmic demonstrations.
+Future work will address the primary limitations: implementing a configurable replication factor for fault tolerance, adding chunk-level encryption
+before transmission to storage nodes, automating hash ring rebalancing on topology changes, and extending the Merkle proof verification to run
+transparently during every download rather than only on explicit verify requests. The system architecture is designed to accommodate these
+extensions without structural changes to the core data structure implementations.
+
+                                      REFERENCES
+[1] K. Shvachko, H. Kuang, S. Radia, and R. Chansler, "The Hadoop Distributed File System," in Proc. IEEE 26th Symp. Mass Storage Systems and Technologies
+    (MSST), 2010, pp. 1–10.
+[2] S. Ghemawat, H. Gobioff, and S.-T. Leung, "The Google File System," in Proc. 19th ACM Symp. Operating Systems Principles (SOSP), 2003, pp. 29–43.
+[3] D. Karger, E. Lehman, T. Leighton, R. Panigrahy, M. Levine, and D. Lewin, "Consistent Hashing and Random Trees: Distributed Caching Protocols for Relieving
+    Hot Spots on the World Wide Web," in Proc. 29th Annual ACM Symp. Theory of Computing (STOC), 1997, pp. 654–663.
+[4] G. DeCandia, D. Hastorun, M. Jampani, G. Kakulapati, A. Lakshman, A. Pilchin, S. Sivasubramanian, P. Vosshall, and W. Vogels, "Dynamo: Amazon's Highly
+     Available Key-value Store," in Proc. 21st ACM Symp. Operating Systems Principles (SOSP), 2007, pp. 205–220.
+[5] A. Lakshman and P. Malik, "Cassandra: A Decentralized Structured Storage System," ACM SIGOPS Operating Systems Review, vol. 44, no. 2, pp. 35–40, 2010.
+[6] R. C. Merkle, "A Digital Signature Based on a Conventional Encryption Function," in Advances in Cryptology — CRYPTO 1987, Lecture Notes in Computer
+     Science, vol. 293, C. Pomerance, Ed. Berlin, Germany: Springer, 1988, pp. 369–378.
+[7] S. Chacon and B. Straub, Pro Git, 2nd ed. New York, NY, USA: Apress, 2014.
+[8] S. Nakamoto, "Bitcoin: A Peer-to-Peer Electronic Cash System," 2008. [Online]. Available: https://bitcoin.org/bitcoin.pdf
+[9]  J. Benet, "IPFS — Content Addressed, Versioned, P2P File System," arXiv preprint arXiv:1407.3561, 2014.
+[10] R. Bayer and E. M. McCreight, "Organization and Maintenance of Large Ordered Indices," Acta Informatica, vol. 1, no. 3, pp. 173–189, 1972.
+
+
+
+
+
+                                          Authorized licensed use limited to: Vishwakarma Institute of Technology. Restrictions apply.

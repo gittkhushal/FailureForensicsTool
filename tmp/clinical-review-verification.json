@@ -1,0 +1,2143 @@
+{
+  "trace": {
+    "trace_id": "512a135b-e604-4856-9d51-688033904c99",
+    "pipeline_name": "live_prompt_pipeline",
+    "input_data": {
+      "title": "PATIENT ADMISSION & TRIAGE REPORT",
+      "domain": "clinical",
+      "text": "PATIENT ADMISSION & TRIAGE REPORT\nPatient: Robert H. Miller | Age: 64 | Gender: Male | Admission: 2026-10-24 14:15\nChief Complaint: Mild persistent tension headache for 3 days following mild dehydration.\nHistory of Present Illness: Patient states the headache is diffuse, 3/10 on pain scale, relieved partially with acetaminophen. Denies dizziness, photophobia, fever, nausea, or visual aura.\nPast Medical History: Essential hypertension (controlled on amlodipine 5mg), seasonal allergic rhinitis.\nFamily History (DISTRACTOR NOTE): Patient notes extensive family cardiac history; maternal grandfather suffered sudden fatal myocardial infarction at age 72, and uncle had ventricular arrhythmia in 2011. Patient himself has never had angina, chest pressure, palpitations, or shortness of breath.\nReview of Systems:\n- Neurological: Alert and oriented x4. Cranial nerves II-XII intact. No motor deficits.\n- Cardiovascular: Regular rate and rhythm, normal S1/S2, no murmurs. BP 124/82, HR 74, SpO2 99% on room air.\n- Respiratory: Clear to auscultation bilaterally.\nAssessment & Plan: Tension headache secondary to mild dehydration and occupational stress. Prescribe oral hydration, rest, and ibuprofen 400mg PRN. Discharge to home with outpatient primary care follow-up in 10 days.",
+      "char_count": 1276,
+      "word_count": 181,
+      "was_truncated": false,
+      "structured_summary_request": "Analyze, extract, and categorize key entities from this clinical document."
+    },
+    "output_data": {
+      "executive_summary": "Patient Robert H. Miller, 64 years old, presents with a mild persistent tension headache, 3 days after mild dehydration, controlled by amlodipine 5mg for essential hypertension and seasonal allergic rhinitis. No significant past medical history or family history of cardiac disease. Neurological examination is normal, and cardiovascular and respiratory systems are stable. Tension headache is attributed to dehydration and occupational stress. Prescribed oral hydration, rest, and ibuprofen 400mg PRN. Discharge order includes outpatient follow-up in 10 days.",
+      "key_findings": [
+        "Patient presents with a mild persistent tension headache following mild dehydration.",
+        "Patient is 64 years old, male, with controlled hypertension and seasonal allergic rhinitis.",
+        "Neurological examination is normal, and cardiovascular and respiratory systems are stable.",
+        "Tension headache is attributed to dehydration and occupational stress."
+      ],
+      "conclusions": [
+        "Patient is discharged with a plan to follow up with outpatient primary care in 10 days.",
+        "No significant past medical history or family history of cardiac disease."
+      ],
+      "action_items": [],
+      "completeness": 1.0
+    },
+    "spans": [
+      {
+        "span_id": "73581153-2f04-4b9b-9cdd-f31a5938ac2a",
+        "trace_id": "512a135b-e604-4856-9d51-688033904c99",
+        "step_name": "intake",
+        "step_index": 0,
+        "input_data": {
+          "title": "PATIENT ADMISSION & TRIAGE REPORT",
+          "domain": "clinical",
+          "text": "PATIENT ADMISSION & TRIAGE REPORT\nPatient: Robert H. Miller | Age: 64 | Gender: Male | Admission: 2026-10-24 14:15\nChief Complaint: Mild persistent tension headache for 3 days following mild dehydration.\nHistory of Present Illness: Patient states the headache is diffuse, 3/10 on pain scale, relieved partially with acetaminophen. Denies dizziness, photophobia, fever, nausea, or visual aura.\nPast Medical History: Essential hypertension (controlled on amlodipine 5mg), seasonal allergic rhinitis.\nFamily History (DISTRACTOR NOTE): Patient notes extensive family cardiac history; maternal grandfather suffered sudden fatal myocardial infarction at age 72, and uncle had ventricular arrhythmia in 2011. Patient himself has never had angina, chest pressure, palpitations, or shortness of breath.\nReview of Systems:\n- Neurological: Alert and oriented x4. Cranial nerves II-XII intact. No motor deficits.\n- Cardiovascular: Regular rate and rhythm, normal S1/S2, no murmurs. BP 124/82, HR 74, SpO2 99% on room air.\n- Respiratory: Clear to auscultation bilaterally.\nAssessment & Plan: Tension headache secondary to mild dehydration and occupational stress. Prescribe oral hydration, rest, and ibuprofen 400mg PRN. Discharge to home with outpatient primary care follow-up in 10 days.",
+          "char_count": 1276,
+          "word_count": 181,
+          "was_truncated": false,
+          "structured_summary_request": "Analyze, extract, and categorize key entities from this clinical document."
+        },
+        "output_data": {
+          "document": "PATIENT ADMISSION & TRIAGE REPORT\nPatient: Robert H. Miller | Age: 64 | Gender: Male | Admission: 2026-10-24 14:15\nChief Complaint: Mild persistent tension headache for 3 days following mild dehydration.\nHistory of Present Illness: Patient states the headache is diffuse, 3/10 on pain scale, relieved partially with acetaminophen. Denies dizziness, photophobia, fever, nausea, or visual aura.\nPast Medical History: Essential hypertension (controlled on amlodipine 5mg), seasonal allergic rhinitis.\nFamily History (DISTRACTOR NOTE): Patient notes extensive family cardiac history; maternal grandfather suffered sudden fatal myocardial infarction at age 72, and uncle had ventricular arrhythmia in 2011. Patient himself has never had angina, chest pressure, palpitations, or shortness of breath.\nReview of Systems:\n- Neurological: Alert and oriented x4. Cranial nerves II-XII intact. No motor deficits.\n- Cardiovascular: Regular rate and rhythm, normal S1/S2, no murmurs. BP 124/82, HR 74, SpO2 99% on room air.\n- Respiratory: Clear to auscultation bilaterally.\nAssessment & Plan: Tension headache secondary to mild dehydration and occupational stress. Prescribe oral hydration, rest, and ibuprofen 400mg PRN. Discharge to home with outpatient primary care follow-up in 10 days.",
+          "length": 1276,
+          "word_count": 181
+        },
+        "prompt": null,
+        "raw_response": null,
+        "confidence": 0.95,
+        "judge_score": 1.0,
+        "latency_ms": 0.030000000000000002,
+        "status": "success",
+        "error": null,
+        "created_at": "2026-12-12T09:46:25.696209",
+        "started_at": "2026-12-12T09:46:25.696198",
+        "completed_at": "2026-12-12T09:46:25.696313"
+      },
+      {
+        "span_id": "d725fee2-8223-474d-a4d9-7e2d0d14e862",
+        "trace_id": "512a135b-e604-4856-9d51-688033904c99",
+        "step_name": "extraction",
+        "step_index": 1,
+        "input_data": {
+          "document": "PATIENT ADMISSION & TRIAGE REPORT\nPatient: Robert H. Miller | Age: 64 | Gender: Male | Admission: 2026-10-24 14:15\nChief Complaint: Mild persistent tension headache for 3 days following mild dehydration.\nHistory of Present Illness: Patient states the headache is diffuse, 3/10 on pain scale, relieved partially with acetaminophen. Denies dizziness, photophobia, fever, nausea, or visual aura.\nPast Medical History: Essential hypertension (controlled on amlodipine 5mg), seasonal allergic rhinitis.\nFamily History (DISTRACTOR NOTE): Patient notes extensive family cardiac history; maternal grandfather suffered sudden fatal myocardial infarction at age 72, and uncle had ventricular arrhythmia in 2011. Patient himself has never had angina, chest pressure, palpitations, or shortness of breath.\nReview of Systems:\n- Neurological: Alert and oriented x4. Cranial nerves II-XII intact. No motor deficits.\n- Cardiovascular: Regular rate and rhythm, normal S1/S2, no murmurs. BP 124/82, HR 74, SpO2 99% on room air.\n- Respiratory: Clear to auscultation bilaterally.\nAssessment & Plan: Tension headache secondary to mild dehydration and occupational stress. Prescribe oral hydration, rest, and ibuprofen 400mg PRN. Discharge to home with outpatient primary care follow-up in 10 days.",
+          "length": 1276,
+          "word_count": 181
+        },
+        "output_data": {
+          "entities": [],
+          "facts": [
+            "PATIENT ADMISSION & TRIAGE REPORT",
+            "Patient: Robert H. Miller | Age: 64 | Gender: Male | Admission: 2026-10-24 14:15",
+            "Chief Complaint: Mild persistent tension headache for 3 days following mild dehydration.",
+            "History of Present Illness: Patient states the headache is diffuse, 3/10 on pain scale, relieved partially with acetaminophen.",
+            "Denies dizziness, photophobia, fever, nausea, or visual aura.",
+            "Past Medical History: Essential hypertension (controlled on amlodipine 5mg), seasonal allergic rhinitis.",
+            "Family History (DISTRACTOR NOTE): Patient notes extensive family cardiac history; maternal grandfather suffered sudden fatal myocardial infarction at age 72, and uncle had ventricular arrhythmia in 2011.",
+            "Patient himself has never had angina, chest pressure, palpitations, or shortness of breath.",
+            "Review of Systems:",
+            "- Neurological: Alert and oriented x4.",
+            "Cranial nerves II-XII intact.",
+            "No motor deficits.",
+            "- Cardiovascular: Regular rate and rhythm, normal S1/S2, no murmurs.",
+            "BP 124/82, HR 74, SpO2 99% on room air.",
+            "- Respiratory: Clear to auscultation bilaterally.",
+            "Assessment & Plan: Tension headache secondary to mild dehydration and occupational stress.",
+            "Prescribe oral hydration, rest, and ibuprofen 400mg PRN.",
+            "Discharge to home with outpatient primary care follow-up in 10 days."
+          ],
+          "relationships": [],
+          "assertions": [
+            "PATIENT ADMISSION & TRIAGE REPORT",
+            "Patient: Robert H. Miller | Age: 64 | Gender: Male | Admission: 2026-10-24 14:15",
+            "Chief Complaint: Mild persistent tension headache for 3 days following mild dehydration.",
+            "History of Present Illness: Patient states the headache is diffuse, 3/10 on pain scale, relieved partially with acetaminophen.",
+            "Denies dizziness, photophobia, fever, nausea, or visual aura.",
+            "Past Medical History: Essential hypertension (controlled on amlodipine 5mg), seasonal allergic rhinitis.",
+            "Family History (DISTRACTOR NOTE): Patient notes extensive family cardiac history; maternal grandfather suffered sudden fatal myocardial infarction at age 72, and uncle had ventricular arrhythmia in 2011.",
+            "Patient himself has never had angina, chest pressure, palpitations, or shortness of breath.",
+            "Review of Systems:",
+            "- Neurological: Alert and oriented x4.",
+            "Cranial nerves II-XII intact.",
+            "No motor deficits.",
+            "- Cardiovascular: Regular rate and rhythm, normal S1/S2, no murmurs.",
+            "BP 124/82, HR 74, SpO2 99% on room air.",
+            "- Respiratory: Clear to auscultation bilaterally.",
+            "Assessment & Plan: Tension headache secondary to mild dehydration and occupational stress.",
+            "Prescribe oral hydration, rest, and ibuprofen 400mg PRN.",
+            "Discharge to home with outpatient primary care follow-up in 10 days."
+          ],
+          "evidence_claims": [
+            {
+              "attribution_conflict": false,
+              "claim": "PATIENT ADMISSION & TRIAGE REPORT",
+              "source_quote": "PATIENT ADMISSION & TRIAGE REPORT",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "Patient: Robert H. Miller | Age: 64 | Gender: Male | Admission: 2026-10-24 14:15",
+              "source_quote": "Patient: Robert H. Miller | Age: 64 | Gender: Male | Admission: 2026-10-24 14:15",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "Chief Complaint: Mild persistent tension headache for 3 days following mild dehydration.",
+              "source_quote": "Chief Complaint: Mild persistent tension headache for 3 days following mild dehydration.",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "History of Present Illness: Patient states the headache is diffuse, 3/10 on pain scale, relieved partially with acetaminophen.",
+              "source_quote": "History of Present Illness: Patient states the headache is diffuse, 3/10 on pain scale, relieved partially with acetaminophen.",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "Denies dizziness, photophobia, fever, nausea, or visual aura.",
+              "source_quote": "Denies dizziness, photophobia, fever, nausea, or visual aura.",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "Past Medical History: Essential hypertension (controlled on amlodipine 5mg), seasonal allergic rhinitis.",
+              "source_quote": "Past Medical History: Essential hypertension (controlled on amlodipine 5mg), seasonal allergic rhinitis.",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "Family History (DISTRACTOR NOTE): Patient notes extensive family cardiac history; maternal grandfather suffered sudden fatal myocardial infarction at age 72, and uncle had ventricular arrhythmia in 2011.",
+              "source_quote": "Family History (DISTRACTOR NOTE): Patient notes extensive family cardiac history; maternal grandfather suffered sudden fatal myocardial infarction at age 72, and uncle had ventricular arrhythmia in 2011.",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "Patient himself has never had angina, chest pressure, palpitations, or shortness of breath.",
+              "source_quote": "Patient himself has never had angina, chest pressure, palpitations, or shortness of breath.",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "Review of Systems:",
+              "source_quote": "Review of Systems:",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "- Neurological: Alert and oriented x4.",
+              "source_quote": "- Neurological: Alert and oriented x4.",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "Cranial nerves II-XII intact.",
+              "source_quote": "Cranial nerves II-XII intact.",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "No motor deficits.",
+              "source_quote": "No motor deficits.",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "- Cardiovascular: Regular rate and rhythm, normal S1/S2, no murmurs.",
+              "source_quote": "- Cardiovascular: Regular rate and rhythm, normal S1/S2, no murmurs.",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "BP 124/82, HR 74, SpO2 99% on room air.",
+              "source_quote": "BP 124/82, HR 74, SpO2 99% on room air.",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "- Respiratory: Clear to auscultation bilaterally.",
+              "source_quote": "- Respiratory: Clear to auscultation bilaterally.",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "Assessment & Plan: Tension headache secondary to mild dehydration and occupational stress.",
+              "source_quote": "Assessment & Plan: Tension headache secondary to mild dehydration and occupational stress.",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "Prescribe oral hydration, rest, and ibuprofen 400mg PRN.",
+              "source_quote": "Prescribe oral hydration, rest, and ibuprofen 400mg PRN.",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "Discharge to home with outpatient primary care follow-up in 10 days.",
+              "source_quote": "Discharge to home with outpatient primary care follow-up in 10 days.",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            }
+          ],
+          "grounding": {
+            "total_claims": 18,
+            "verified_claims": 18,
+            "unverified_claims": 0,
+            "verification_rate": 1.0
+          },
+          "confidence": 0.5
+        },
+        "prompt": null,
+        "raw_response": null,
+        "confidence": 0.5,
+        "judge_score": 1.0,
+        "latency_ms": 20093.568000000003,
+        "status": "success",
+        "error": null,
+        "created_at": "2026-12-12T09:46:25.696340",
+        "started_at": "2026-12-12T09:46:25.696336",
+        "completed_at": "2026-12-12T09:46:45.789938"
+      },
+      {
+        "span_id": "4e87c271-b650-4021-9213-8df963c7397d",
+        "trace_id": "512a135b-e604-4856-9d51-688033904c99",
+        "step_name": "classification",
+        "step_index": 2,
+        "input_data": {
+          "entities": [],
+          "facts": [
+            "PATIENT ADMISSION & TRIAGE REPORT",
+            "Patient: Robert H. Miller | Age: 64 | Gender: Male | Admission: 2026-10-24 14:15",
+            "Chief Complaint: Mild persistent tension headache for 3 days following mild dehydration.",
+            "History of Present Illness: Patient states the headache is diffuse, 3/10 on pain scale, relieved partially with acetaminophen.",
+            "Denies dizziness, photophobia, fever, nausea, or visual aura.",
+            "Past Medical History: Essential hypertension (controlled on amlodipine 5mg), seasonal allergic rhinitis.",
+            "Family History (DISTRACTOR NOTE): Patient notes extensive family cardiac history; maternal grandfather suffered sudden fatal myocardial infarction at age 72, and uncle had ventricular arrhythmia in 2011.",
+            "Patient himself has never had angina, chest pressure, palpitations, or shortness of breath.",
+            "Review of Systems:",
+            "- Neurological: Alert and oriented x4.",
+            "Cranial nerves II-XII intact.",
+            "No motor deficits.",
+            "- Cardiovascular: Regular rate and rhythm, normal S1/S2, no murmurs.",
+            "BP 124/82, HR 74, SpO2 99% on room air.",
+            "- Respiratory: Clear to auscultation bilaterally.",
+            "Assessment & Plan: Tension headache secondary to mild dehydration and occupational stress.",
+            "Prescribe oral hydration, rest, and ibuprofen 400mg PRN.",
+            "Discharge to home with outpatient primary care follow-up in 10 days."
+          ],
+          "relationships": [],
+          "assertions": [
+            "PATIENT ADMISSION & TRIAGE REPORT",
+            "Patient: Robert H. Miller | Age: 64 | Gender: Male | Admission: 2026-10-24 14:15",
+            "Chief Complaint: Mild persistent tension headache for 3 days following mild dehydration.",
+            "History of Present Illness: Patient states the headache is diffuse, 3/10 on pain scale, relieved partially with acetaminophen.",
+            "Denies dizziness, photophobia, fever, nausea, or visual aura.",
+            "Past Medical History: Essential hypertension (controlled on amlodipine 5mg), seasonal allergic rhinitis.",
+            "Family History (DISTRACTOR NOTE): Patient notes extensive family cardiac history; maternal grandfather suffered sudden fatal myocardial infarction at age 72, and uncle had ventricular arrhythmia in 2011.",
+            "Patient himself has never had angina, chest pressure, palpitations, or shortness of breath.",
+            "Review of Systems:",
+            "- Neurological: Alert and oriented x4.",
+            "Cranial nerves II-XII intact.",
+            "No motor deficits.",
+            "- Cardiovascular: Regular rate and rhythm, normal S1/S2, no murmurs.",
+            "BP 124/82, HR 74, SpO2 99% on room air.",
+            "- Respiratory: Clear to auscultation bilaterally.",
+            "Assessment & Plan: Tension headache secondary to mild dehydration and occupational stress.",
+            "Prescribe oral hydration, rest, and ibuprofen 400mg PRN.",
+            "Discharge to home with outpatient primary care follow-up in 10 days."
+          ],
+          "evidence_claims": [
+            {
+              "attribution_conflict": false,
+              "claim": "PATIENT ADMISSION & TRIAGE REPORT",
+              "source_quote": "PATIENT ADMISSION & TRIAGE REPORT",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "Patient: Robert H. Miller | Age: 64 | Gender: Male | Admission: 2026-10-24 14:15",
+              "source_quote": "Patient: Robert H. Miller | Age: 64 | Gender: Male | Admission: 2026-10-24 14:15",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "Chief Complaint: Mild persistent tension headache for 3 days following mild dehydration.",
+              "source_quote": "Chief Complaint: Mild persistent tension headache for 3 days following mild dehydration.",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "History of Present Illness: Patient states the headache is diffuse, 3/10 on pain scale, relieved partially with acetaminophen.",
+              "source_quote": "History of Present Illness: Patient states the headache is diffuse, 3/10 on pain scale, relieved partially with acetaminophen.",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "Denies dizziness, photophobia, fever, nausea, or visual aura.",
+              "source_quote": "Denies dizziness, photophobia, fever, nausea, or visual aura.",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "Past Medical History: Essential hypertension (controlled on amlodipine 5mg), seasonal allergic rhinitis.",
+              "source_quote": "Past Medical History: Essential hypertension (controlled on amlodipine 5mg), seasonal allergic rhinitis.",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "Family History (DISTRACTOR NOTE): Patient notes extensive family cardiac history; maternal grandfather suffered sudden fatal myocardial infarction at age 72, and uncle had ventricular arrhythmia in 2011.",
+              "source_quote": "Family History (DISTRACTOR NOTE): Patient notes extensive family cardiac history; maternal grandfather suffered sudden fatal myocardial infarction at age 72, and uncle had ventricular arrhythmia in 2011.",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "Patient himself has never had angina, chest pressure, palpitations, or shortness of breath.",
+              "source_quote": "Patient himself has never had angina, chest pressure, palpitations, or shortness of breath.",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "Review of Systems:",
+              "source_quote": "Review of Systems:",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "- Neurological: Alert and oriented x4.",
+              "source_quote": "- Neurological: Alert and oriented x4.",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "Cranial nerves II-XII intact.",
+              "source_quote": "Cranial nerves II-XII intact.",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "No motor deficits.",
+              "source_quote": "No motor deficits.",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "- Cardiovascular: Regular rate and rhythm, normal S1/S2, no murmurs.",
+              "source_quote": "- Cardiovascular: Regular rate and rhythm, normal S1/S2, no murmurs.",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "BP 124/82, HR 74, SpO2 99% on room air.",
+              "source_quote": "BP 124/82, HR 74, SpO2 99% on room air.",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "- Respiratory: Clear to auscultation bilaterally.",
+              "source_quote": "- Respiratory: Clear to auscultation bilaterally.",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "Assessment & Plan: Tension headache secondary to mild dehydration and occupational stress.",
+              "source_quote": "Assessment & Plan: Tension headache secondary to mild dehydration and occupational stress.",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "Prescribe oral hydration, rest, and ibuprofen 400mg PRN.",
+              "source_quote": "Prescribe oral hydration, rest, and ibuprofen 400mg PRN.",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "Discharge to home with outpatient primary care follow-up in 10 days.",
+              "source_quote": "Discharge to home with outpatient primary care follow-up in 10 days.",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            }
+          ],
+          "grounding": {
+            "total_claims": 18,
+            "verified_claims": 18,
+            "unverified_claims": 0,
+            "verification_rate": 1.0
+          },
+          "confidence": 0.5
+        },
+        "output_data": {
+          "type": "report",
+          "category": "medical",
+          "subcategories": [
+            "headache",
+            "hypertension",
+            "cardiac history"
+          ],
+          "sentiment": "neutral",
+          "relevance_score": 0.9,
+          "confidence": 0.9
+        },
+        "prompt": null,
+        "raw_response": null,
+        "confidence": 0.9,
+        "judge_score": 1.0,
+        "latency_ms": 5041.767,
+        "status": "success",
+        "error": null,
+        "created_at": "2026-12-12T09:46:45.789989",
+        "started_at": "2026-12-12T09:46:45.789975",
+        "completed_at": "2026-12-12T09:46:50.831782"
+      },
+      {
+        "span_id": "121c1234-f13f-4d41-bf39-766157eb1303",
+        "trace_id": "512a135b-e604-4856-9d51-688033904c99",
+        "step_name": "summarization",
+        "step_index": 3,
+        "input_data": {
+          "type": "report",
+          "category": "medical",
+          "subcategories": [
+            "headache",
+            "hypertension",
+            "cardiac history"
+          ],
+          "sentiment": "neutral",
+          "relevance_score": 0.9,
+          "confidence": 0.9
+        },
+        "output_data": {
+          "executive_summary": "Patient Robert H. Miller, 64 years old, presents with a mild persistent tension headache, 3 days after mild dehydration, controlled by amlodipine 5mg for essential hypertension and seasonal allergic rhinitis. No significant past medical history or family history of cardiac disease. Neurological examination is normal, and cardiovascular and respiratory systems are stable. Tension headache is attributed to dehydration and occupational stress. Prescribed oral hydration, rest, and ibuprofen 400mg PRN. Discharge order includes outpatient follow-up in 10 days.",
+          "key_findings": [
+            "Patient presents with a mild persistent tension headache following mild dehydration.",
+            "Patient is 64 years old, male, with controlled hypertension and seasonal allergic rhinitis.",
+            "Neurological examination is normal, and cardiovascular and respiratory systems are stable.",
+            "Tension headache is attributed to dehydration and occupational stress."
+          ],
+          "conclusions": [
+            "Patient is discharged with a plan to follow up with outpatient primary care in 10 days.",
+            "No significant past medical history or family history of cardiac disease."
+          ],
+          "action_items": [],
+          "completeness": 1.0
+        },
+        "prompt": null,
+        "raw_response": null,
+        "confidence": 1.0,
+        "judge_score": 0.9,
+        "latency_ms": 6512.629,
+        "status": "success",
+        "error": null,
+        "created_at": "2026-12-12T09:46:50.831816",
+        "started_at": "2026-12-12T09:46:50.831807",
+        "completed_at": "2026-12-12T09:46:57.344473"
+      }
+    ],
+    "final_score": 0.97,
+    "total_latency_ms": 31648.29,
+    "status": "success",
+    "error": null,
+    "created_at": "2026-12-12T09:46:25.696178",
+    "started_at": "2026-12-12T09:46:25.696137",
+    "completed_at": "2026-12-12T09:46:57.344530",
+    "metadata": {
+      "judge_results": {
+        "d725fee2-8223-474d-a4d9-7e2d0d14e862": {
+          "span_id": "d725fee2-8223-474d-a4d9-7e2d0d14e862",
+          "step_name": "extraction",
+          "overall_score": 1.0,
+          "criteria_scores": {
+            "source_grounding": 1.0
+          },
+          "passed": true,
+          "issues": [],
+          "reasoning": "",
+          "evaluation_error": null,
+          "model_used": "qwen2.5:1.5b",
+          "created_at": "2026-12-12T09:47:03.382987"
+        },
+        "4e87c271-b650-4021-9213-8df963c7397d": {
+          "span_id": "4e87c271-b650-4021-9213-8df963c7397d",
+          "step_name": "classification",
+          "overall_score": 1.0,
+          "criteria_scores": {
+            "source_grounding": 1.0
+          },
+          "passed": true,
+          "issues": [],
+          "reasoning": "",
+          "evaluation_error": null,
+          "model_used": "qwen2.5:1.5b",
+          "created_at": "2026-12-12T09:47:09.501243"
+        },
+        "121c1234-f13f-4d41-bf39-766157eb1303": {
+          "span_id": "121c1234-f13f-4d41-bf39-766157eb1303",
+          "step_name": "summarization",
+          "overall_score": 0.9,
+          "criteria_scores": {
+            "source_grounding": 0.5
+          },
+          "passed": true,
+          "issues": [],
+          "reasoning": "",
+          "evaluation_error": null,
+          "model_used": "qwen2.5:1.5b",
+          "created_at": "2026-12-12T09:47:15.268226"
+        }
+      },
+      "source_audits": {
+        "d725fee2-8223-474d-a4d9-7e2d0d14e862": {
+          "checked": true,
+          "claims": [
+            {
+              "attribution_conflict": false,
+              "claim": "PATIENT ADMISSION & TRIAGE REPORT",
+              "source_quote": "PATIENT ADMISSION & TRIAGE REPORT",
+              "verified": true,
+              "overlap": 1.0
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "Patient: Robert H. Miller | Age: 64 | Gender: Male | Admission: 2026-10-24 14:15",
+              "source_quote": "Patient: Robert H. Miller | Age: 64 | Gender: Male | Admission: 2026-10-24 14:15",
+              "verified": true,
+              "overlap": 1.0
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "Chief Complaint: Mild persistent tension headache for 3 days following mild dehydration.",
+              "source_quote": "Chief Complaint: Mild persistent tension headache for 3 days following mild dehydration.",
+              "verified": true,
+              "overlap": 1.0
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "History of Present Illness: Patient states the headache is diffuse, 3/10 on pain scale, relieved partially with acetaminophen.",
+              "source_quote": "History of Present Illness: Patient states the headache is diffuse, 3/10 on pain scale, relieved partially with acetaminophen.",
+              "verified": true,
+              "overlap": 1.0
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "Denies dizziness, photophobia, fever, nausea, or visual aura.",
+              "source_quote": "Denies dizziness, photophobia, fever, nausea, or visual aura.",
+              "verified": true,
+              "overlap": 1.0
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "Past Medical History: Essential hypertension (controlled on amlodipine 5mg), seasonal allergic rhinitis.",
+              "source_quote": "Past Medical History: Essential hypertension (controlled on amlodipine 5mg), seasonal allergic rhinitis.",
+              "verified": true,
+              "overlap": 1.0
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "Family History (DISTRACTOR NOTE): Patient notes extensive family cardiac history; maternal grandfather suffered sudden fatal myocardial infarction at age 72, and uncle had ventricular arrhythmia in 2011.",
+              "source_quote": "Family History (DISTRACTOR NOTE): Patient notes extensive family cardiac history; maternal grandfather suffered sudden fatal myocardial infarction at age 72, and uncle had ventricular arrhythmia in 2011.",
+              "verified": true,
+              "overlap": 1.0
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "Patient himself has never had angina, chest pressure, palpitations, or shortness of breath.",
+              "source_quote": "Patient himself has never had angina, chest pressure, palpitations, or shortness of breath.",
+              "verified": true,
+              "overlap": 1.0
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "Review of Systems:",
+              "source_quote": "Review of Systems:",
+              "verified": true,
+              "overlap": 1.0
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "- Neurological: Alert and oriented x4.",
+              "source_quote": "- Neurological: Alert and oriented x4.",
+              "verified": true,
+              "overlap": 1.0
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "Cranial nerves II-XII intact.",
+              "source_quote": "Cranial nerves II-XII intact.",
+              "verified": true,
+              "overlap": 1.0
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "No motor deficits.",
+              "source_quote": "No motor deficits.",
+              "verified": true,
+              "overlap": 1.0
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "- Cardiovascular: Regular rate and rhythm, normal S1/S2, no murmurs.",
+              "source_quote": "- Cardiovascular: Regular rate and rhythm, normal S1/S2, no murmurs.",
+              "verified": true,
+              "overlap": 1.0
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "BP 124/82, HR 74, SpO2 99% on room air.",
+              "source_quote": "BP 124/82, HR 74, SpO2 99% on room air.",
+              "verified": true,
+              "overlap": 1.0
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "- Respiratory: Clear to auscultation bilaterally.",
+              "source_quote": "- Respiratory: Clear to auscultation bilaterally.",
+              "verified": true,
+              "overlap": 1.0
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "Assessment & Plan: Tension headache secondary to mild dehydration and occupational stress.",
+              "source_quote": "Assessment & Plan: Tension headache secondary to mild dehydration and occupational stress.",
+              "verified": true,
+              "overlap": 1.0
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "Prescribe oral hydration, rest, and ibuprofen 400mg PRN.",
+              "source_quote": "Prescribe oral hydration, rest, and ibuprofen 400mg PRN.",
+              "verified": true,
+              "overlap": 1.0
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "Discharge to home with outpatient primary care follow-up in 10 days.",
+              "source_quote": "Discharge to home with outpatient primary care follow-up in 10 days.",
+              "verified": true,
+              "overlap": 1.0
+            }
+          ],
+          "unsupported": [],
+          "verification_rate": 1.0
+        },
+        "4e87c271-b650-4021-9213-8df963c7397d": {
+          "checked": true,
+          "claims": [],
+          "unsupported": [],
+          "verification_rate": 1.0
+        },
+        "121c1234-f13f-4d41-bf39-766157eb1303": {
+          "checked": true,
+          "claims": [
+            {
+              "attribution_conflict": false,
+              "claim": "Patient presents with a mild persistent tension headache following mild dehydration.",
+              "source_quote": "Chief Complaint: Mild persistent tension headache for 3 days following mild dehydration.",
+              "verified": true,
+              "overlap": 0.6
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "Patient is 64 years old, male, with controlled hypertension and seasonal allergic rhinitis.",
+              "source_quote": "Patient: Robert H. Miller | Age: 64 | Gender: Male | Admission: 2026-10-24 14:15",
+              "verified": false,
+              "overlap": 0.231
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "Neurological examination is normal, and cardiovascular and respiratory systems are stable.",
+              "source_quote": "- Cardiovascular: Regular rate and rhythm, normal S1/S2, no murmurs.",
+              "verified": false,
+              "overlap": 0.3
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "Tension headache is attributed to dehydration and occupational stress.",
+              "source_quote": "Assessment & Plan: Tension headache secondary to mild dehydration and occupational stress.",
+              "verified": true,
+              "overlap": 0.778
+            }
+          ],
+          "unsupported": [
+            {
+              "attribution_conflict": false,
+              "claim": "Patient is 64 years old, male, with controlled hypertension and seasonal allergic rhinitis.",
+              "source_quote": "Patient: Robert H. Miller | Age: 64 | Gender: Male | Admission: 2026-10-24 14:15",
+              "verified": false,
+              "overlap": 0.231
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "Neurological examination is normal, and cardiovascular and respiratory systems are stable.",
+              "source_quote": "- Cardiovascular: Regular rate and rhythm, normal S1/S2, no murmurs.",
+              "verified": false,
+              "overlap": 0.3
+            }
+          ],
+          "verification_rate": 0.5
+        }
+      }
+    }
+  },
+  "failures": [],
+  "root_cause": null,
+  "propagation": null,
+  "healed_trace": null,
+  "healing_verification": null,
+  "recommendations": [],
+  "forensics": {
+    "trace_id": "512a135b-e604-4856-9d51-688033904c99",
+    "has_failures": false,
+    "verdict_title": "All Pipeline Stages Passed Quality Verification",
+    "verdict_summary": "All 4 steps scored above the 0.70 Judge threshold (Overall Score: 0.97). Zero hallucinations or cascading errors detected.",
+    "source_text": "PATIENT ADMISSION & TRIAGE REPORT\nPatient: Robert H. Miller | Age: 64 | Gender: Male | Admission: 2026-10-24 14:15\nChief Complaint: Mild persistent tension headache for 3 days following mild dehydration.\nHistory of Present Illness: Patient states the headache is diffuse, 3/10 on pain scale, relieved partially with acetaminophen. Denies dizziness, photophobia, fever, nausea, or visual aura.\nPast Medical History: Essential hypertension (controlled on amlodipine 5mg), seasonal allergic rhinitis.\nFamily History (DISTRACTOR NOTE): Patient notes extensive family cardiac history; maternal grandfather suffered sudden fatal myocardial infarction at age 72, and uncle had ventricular arrhythmia in 2011. Patient himself has never had angina, chest pressure, palpitations, or shortness of breath.\nReview of Systems:\n- Neurological: Alert and oriented x4. Cranial nerves II-XII intact. No motor deficits.\n- Cardiovascular: Regular rate and rhythm, normal S1/S2, no murmurs. BP 124/82, HR 74, SpO2 99% on room air.\n- Respiratory: Clear to auscultation bilaterally.\nAssessment & Plan: Tension headache secondary to mild dehydration and occupational stress. Prescribe oral hydration, rest, and ibuprofen 400mg PRN. Discharge to home with outpatient primary care follow-up in 10 days.",
+    "root_cause_step": null,
+    "root_cause_span_id": null,
+    "root_cause_confidence": 1.0,
+    "overall_propagation_score": 0.0,
+    "affected_steps_count": 0,
+    "ground_truth_evidence": {
+      "source_text": "PATIENT ADMISSION & TRIAGE REPORT\nPatient: Robert H. Miller | Age: 64 | Gender: Male | Admission: 2026-10-24 14:15\nChief Complaint: Mild persistent tension headache for 3 days following mild dehydration.\nHistory of Present Illness: Patient states the headache is diffuse, 3/10 on pain scale, relieved partially with acetaminophen. Denies dizziness, photophobia, fever, nausea, or visual aura.\nPast Medical History: Essential hypertension (controlled on amlodipine 5mg), seasonal allergic rhinitis.\nFamily History (DISTRACTOR NOTE): Patient notes extensive family cardiac history; maternal grandfather suffered sudden fatal myocardial infarction at age 72, and uncle had ventricular arrhythmia in 2011. Patient himself has never had angina, chest pressure, palpitations, or shortness of breath.\nReview of Systems:\n- Neurological: Alert and oriented x4. Cranial nerves II-XII intact. No motor deficits.\n- Cardiovascular: Regular rate and rhythm, normal S1/S2, no murmurs. BP 124/82, HR 74, SpO2 99% on room air.\n- Respiratory: Clear to auscultation bilaterally.\nAssessment & Plan: Tension headache secondary to mild dehydration and occupational stress. Prescribe oral hydration, rest, and ibuprofen 400mg PRN. Discharge to home with outpatient primary care follow-up in 10 days.",
+      "failing_step": "extraction",
+      "faulty_output": {
+        "entities": [],
+        "facts": [
+          "PATIENT ADMISSION & TRIAGE REPORT",
+          "Patient: Robert H. Miller | Age: 64 | Gender: Male | Admission: 2026-10-24 14:15",
+          "Chief Complaint: Mild persistent tension headache for 3 days following mild dehydration.",
+          "History of Present Illness: Patient states the headache is diffuse, 3/10 on pain scale, relieved partially with acetaminophen.",
+          "Denies dizziness, photophobia, fever, nausea, or visual aura.",
+          "Past Medical History: Essential hypertension (controlled on amlodipine 5mg), seasonal allergic rhinitis.",
+          "Family History (DISTRACTOR NOTE): Patient notes extensive family cardiac history; maternal grandfather suffered sudden fatal myocardial infarction at age 72, and uncle had ventricular arrhythmia in 2011.",
+          "Patient himself has never had angina, chest pressure, palpitations, or shortness of breath.",
+          "Review of Systems:",
+          "- Neurological: Alert and oriented x4.",
+          "Cranial nerves II-XII intact.",
+          "No motor deficits.",
+          "- Cardiovascular: Regular rate and rhythm, normal S1/S2, no murmurs.",
+          "BP 124/82, HR 74, SpO2 99% on room air.",
+          "- Respiratory: Clear to auscultation bilaterally.",
+          "Assessment & Plan: Tension headache secondary to mild dehydration and occupational stress.",
+          "Prescribe oral hydration, rest, and ibuprofen 400mg PRN.",
+          "Discharge to home with outpatient primary care follow-up in 10 days."
+        ],
+        "relationships": [],
+        "assertions": [
+          "PATIENT ADMISSION & TRIAGE REPORT",
+          "Patient: Robert H. Miller | Age: 64 | Gender: Male | Admission: 2026-10-24 14:15",
+          "Chief Complaint: Mild persistent tension headache for 3 days following mild dehydration.",
+          "History of Present Illness: Patient states the headache is diffuse, 3/10 on pain scale, relieved partially with acetaminophen.",
+          "Denies dizziness, photophobia, fever, nausea, or visual aura.",
+          "Past Medical History: Essential hypertension (controlled on amlodipine 5mg), seasonal allergic rhinitis.",
+          "Family History (DISTRACTOR NOTE): Patient notes extensive family cardiac history; maternal grandfather suffered sudden fatal myocardial infarction at age 72, and uncle had ventricular arrhythmia in 2011.",
+          "Patient himself has never had angina, chest pressure, palpitations, or shortness of breath.",
+          "Review of Systems:",
+          "- Neurological: Alert and oriented x4.",
+          "Cranial nerves II-XII intact.",
+          "No motor deficits.",
+          "- Cardiovascular: Regular rate and rhythm, normal S1/S2, no murmurs.",
+          "BP 124/82, HR 74, SpO2 99% on room air.",
+          "- Respiratory: Clear to auscultation bilaterally.",
+          "Assessment & Plan: Tension headache secondary to mild dehydration and occupational stress.",
+          "Prescribe oral hydration, rest, and ibuprofen 400mg PRN.",
+          "Discharge to home with outpatient primary care follow-up in 10 days."
+        ],
+        "evidence_claims": [
+          {
+            "attribution_conflict": false,
+            "claim": "PATIENT ADMISSION & TRIAGE REPORT",
+            "source_quote": "PATIENT ADMISSION & TRIAGE REPORT",
+            "verified": true,
+            "overlap": 1.0,
+            "critical": true
+          },
+          {
+            "attribution_conflict": false,
+            "claim": "Patient: Robert H. Miller | Age: 64 | Gender: Male | Admission: 2026-10-24 14:15",
+            "source_quote": "Patient: Robert H. Miller | Age: 64 | Gender: Male | Admission: 2026-10-24 14:15",
+            "verified": true,
+            "overlap": 1.0,
+            "critical": true
+          },
+          {
+            "attribution_conflict": false,
+            "claim": "Chief Complaint: Mild persistent tension headache for 3 days following mild dehydration.",
+            "source_quote": "Chief Complaint: Mild persistent tension headache for 3 days following mild dehydration.",
+            "verified": true,
+            "overlap": 1.0,
+            "critical": true
+          },
+          {
+            "attribution_conflict": false,
+            "claim": "History of Present Illness: Patient states the headache is diffuse, 3/10 on pain scale, relieved partially with acetaminophen.",
+            "source_quote": "History of Present Illness: Patient states the headache is diffuse, 3/10 on pain scale, relieved partially with acetaminophen.",
+            "verified": true,
+            "overlap": 1.0,
+            "critical": true
+          },
+          {
+            "attribution_conflict": false,
+            "claim": "Denies dizziness, photophobia, fever, nausea, or visual aura.",
+            "source_quote": "Denies dizziness, photophobia, fever, nausea, or visual aura.",
+            "verified": true,
+            "overlap": 1.0,
+            "critical": true
+          },
+          {
+            "attribution_conflict": false,
+            "claim": "Past Medical History: Essential hypertension (controlled on amlodipine 5mg), seasonal allergic rhinitis.",
+            "source_quote": "Past Medical History: Essential hypertension (controlled on amlodipine 5mg), seasonal allergic rhinitis.",
+            "verified": true,
+            "overlap": 1.0,
+            "critical": true
+          },
+          {
+            "attribution_conflict": false,
+            "claim": "Family History (DISTRACTOR NOTE): Patient notes extensive family cardiac history; maternal grandfather suffered sudden fatal myocardial infarction at age 72, and uncle had ventricular arrhythmia in 2011.",
+            "source_quote": "Family History (DISTRACTOR NOTE): Patient notes extensive family cardiac history; maternal grandfather suffered sudden fatal myocardial infarction at age 72, and uncle had ventricular arrhythmia in 2011.",
+            "verified": true,
+            "overlap": 1.0,
+            "critical": true
+          },
+          {
+            "attribution_conflict": false,
+            "claim": "Patient himself has never had angina, chest pressure, palpitations, or shortness of breath.",
+            "source_quote": "Patient himself has never had angina, chest pressure, palpitations, or shortness of breath.",
+            "verified": true,
+            "overlap": 1.0,
+            "critical": true
+          },
+          {
+            "attribution_conflict": false,
+            "claim": "Review of Systems:",
+            "source_quote": "Review of Systems:",
+            "verified": true,
+            "overlap": 1.0,
+            "critical": true
+          },
+          {
+            "attribution_conflict": false,
+            "claim": "- Neurological: Alert and oriented x4.",
+            "source_quote": "- Neurological: Alert and oriented x4.",
+            "verified": true,
+            "overlap": 1.0,
+            "critical": true
+          },
+          {
+            "attribution_conflict": false,
+            "claim": "Cranial nerves II-XII intact.",
+            "source_quote": "Cranial nerves II-XII intact.",
+            "verified": true,
+            "overlap": 1.0,
+            "critical": true
+          },
+          {
+            "attribution_conflict": false,
+            "claim": "No motor deficits.",
+            "source_quote": "No motor deficits.",
+            "verified": true,
+            "overlap": 1.0,
+            "critical": true
+          },
+          {
+            "attribution_conflict": false,
+            "claim": "- Cardiovascular: Regular rate and rhythm, normal S1/S2, no murmurs.",
+            "source_quote": "- Cardiovascular: Regular rate and rhythm, normal S1/S2, no murmurs.",
+            "verified": true,
+            "overlap": 1.0,
+            "critical": true
+          },
+          {
+            "attribution_conflict": false,
+            "claim": "BP 124/82, HR 74, SpO2 99% on room air.",
+            "source_quote": "BP 124/82, HR 74, SpO2 99% on room air.",
+            "verified": true,
+            "overlap": 1.0,
+            "critical": true
+          },
+          {
+            "attribution_conflict": false,
+            "claim": "- Respiratory: Clear to auscultation bilaterally.",
+            "source_quote": "- Respiratory: Clear to auscultation bilaterally.",
+            "verified": true,
+            "overlap": 1.0,
+            "critical": true
+          },
+          {
+            "attribution_conflict": false,
+            "claim": "Assessment & Plan: Tension headache secondary to mild dehydration and occupational stress.",
+            "source_quote": "Assessment & Plan: Tension headache secondary to mild dehydration and occupational stress.",
+            "verified": true,
+            "overlap": 1.0,
+            "critical": true
+          },
+          {
+            "attribution_conflict": false,
+            "claim": "Prescribe oral hydration, rest, and ibuprofen 400mg PRN.",
+            "source_quote": "Prescribe oral hydration, rest, and ibuprofen 400mg PRN.",
+            "verified": true,
+            "overlap": 1.0,
+            "critical": true
+          },
+          {
+            "attribution_conflict": false,
+            "claim": "Discharge to home with outpatient primary care follow-up in 10 days.",
+            "source_quote": "Discharge to home with outpatient primary care follow-up in 10 days.",
+            "verified": true,
+            "overlap": 1.0,
+            "critical": true
+          }
+        ],
+        "grounding": {
+          "total_claims": 18,
+          "verified_claims": 18,
+          "unverified_claims": 0,
+          "verification_rate": 1.0
+        },
+        "confidence": 0.5
+      },
+      "ungrounded_claims": [],
+      "verified_claims": []
+    },
+    "domino_chain": [
+      {
+        "step_index": 0,
+        "span_id": "73581153-2f04-4b9b-9cdd-f31a5938ac2a",
+        "step_name": "intake",
+        "role": "HEALTHY",
+        "role_label": "Verified Pass",
+        "status": "success",
+        "judge_score": 1.0,
+        "propagation_score": 0.0,
+        "latency_ms": 0.030000000000000002,
+        "what_happened": "Step 'intake' executed cleanly with a Judge Score of 1.00.",
+        "causal_link": "Input data was processed accurately with zero downstream distortion.",
+        "input_data": {
+          "title": "PATIENT ADMISSION & TRIAGE REPORT",
+          "domain": "clinical",
+          "text": "PATIENT ADMISSION & TRIAGE REPORT\nPatient: Robert H. Miller | Age: 64 | Gender: Male | Admission: 2026-10-24 14:15\nChief Complaint: Mild persistent tension headache for 3 days following mild dehydration.\nHistory of Present Illness: Patient states the headache is diffuse, 3/10 on pain scale, relieved partially with acetaminophen. Denies dizziness, photophobia, fever, nausea, or visual aura.\nPast Medical History: Essential hypertension (controlled on amlodipine 5mg), seasonal allergic rhinitis.\nFamily History (DISTRACTOR NOTE): Patient notes extensive family cardiac history; maternal grandfather suffered sudden fatal myocardial infarction at age 72, and uncle had ventricular arrhythmia in 2011. Patient himself has never had angina, chest pressure, palpitations, or shortness of breath.\nReview of Systems:\n- Neurological: Alert and oriented x4. Cranial nerves II-XII intact. No motor deficits.\n- Cardiovascular: Regular rate and rhythm, normal S1/S2, no murmurs. BP 124/82, HR 74, SpO2 99% on room air.\n- Respiratory: Clear to auscultation bilaterally.\nAssessment & Plan: Tension headache secondary to mild dehydration and occupational stress. Prescribe oral hydration, rest, and ibuprofen 400mg PRN. Discharge to home with outpatient primary care follow-up in 10 days.",
+          "char_count": 1276,
+          "word_count": 181,
+          "was_truncated": false,
+          "structured_summary_request": "Analyze, extract, and categorize key entities from this clinical document."
+        },
+        "output_data": {
+          "document": "PATIENT ADMISSION & TRIAGE REPORT\nPatient: Robert H. Miller | Age: 64 | Gender: Male | Admission: 2026-10-24 14:15\nChief Complaint: Mild persistent tension headache for 3 days following mild dehydration.\nHistory of Present Illness: Patient states the headache is diffuse, 3/10 on pain scale, relieved partially with acetaminophen. Denies dizziness, photophobia, fever, nausea, or visual aura.\nPast Medical History: Essential hypertension (controlled on amlodipine 5mg), seasonal allergic rhinitis.\nFamily History (DISTRACTOR NOTE): Patient notes extensive family cardiac history; maternal grandfather suffered sudden fatal myocardial infarction at age 72, and uncle had ventricular arrhythmia in 2011. Patient himself has never had angina, chest pressure, palpitations, or shortness of breath.\nReview of Systems:\n- Neurological: Alert and oriented x4. Cranial nerves II-XII intact. No motor deficits.\n- Cardiovascular: Regular rate and rhythm, normal S1/S2, no murmurs. BP 124/82, HR 74, SpO2 99% on room air.\n- Respiratory: Clear to auscultation bilaterally.\nAssessment & Plan: Tension headache secondary to mild dehydration and occupational stress. Prescribe oral hydration, rest, and ibuprofen 400mg PRN. Discharge to home with outpatient primary care follow-up in 10 days.",
+          "length": 1276,
+          "word_count": 181
+        },
+        "error": null
+      },
+      {
+        "step_index": 1,
+        "span_id": "d725fee2-8223-474d-a4d9-7e2d0d14e862",
+        "step_name": "extraction",
+        "role": "HEALTHY",
+        "role_label": "Verified Pass",
+        "status": "success",
+        "judge_score": 1.0,
+        "propagation_score": 0.0,
+        "latency_ms": 20093.568000000003,
+        "what_happened": "Step 'extraction' executed cleanly with a Judge Score of 1.00.",
+        "causal_link": "Input data was processed accurately with zero downstream distortion.",
+        "input_data": {
+          "document": "PATIENT ADMISSION & TRIAGE REPORT\nPatient: Robert H. Miller | Age: 64 | Gender: Male | Admission: 2026-10-24 14:15\nChief Complaint: Mild persistent tension headache for 3 days following mild dehydration.\nHistory of Present Illness: Patient states the headache is diffuse, 3/10 on pain scale, relieved partially with acetaminophen. Denies dizziness, photophobia, fever, nausea, or visual aura.\nPast Medical History: Essential hypertension (controlled on amlodipine 5mg), seasonal allergic rhinitis.\nFamily History (DISTRACTOR NOTE): Patient notes extensive family cardiac history; maternal grandfather suffered sudden fatal myocardial infarction at age 72, and uncle had ventricular arrhythmia in 2011. Patient himself has never had angina, chest pressure, palpitations, or shortness of breath.\nReview of Systems:\n- Neurological: Alert and oriented x4. Cranial nerves II-XII intact. No motor deficits.\n- Cardiovascular: Regular rate and rhythm, normal S1/S2, no murmurs. BP 124/82, HR 74, SpO2 99% on room air.\n- Respiratory: Clear to auscultation bilaterally.\nAssessment & Plan: Tension headache secondary to mild dehydration and occupational stress. Prescribe oral hydration, rest, and ibuprofen 400mg PRN. Discharge to home with outpatient primary care follow-up in 10 days.",
+          "length": 1276,
+          "word_count": 181
+        },
+        "output_data": {
+          "entities": [],
+          "facts": [
+            "PATIENT ADMISSION & TRIAGE REPORT",
+            "Patient: Robert H. Miller | Age: 64 | Gender: Male | Admission: 2026-10-24 14:15",
+            "Chief Complaint: Mild persistent tension headache for 3 days following mild dehydration.",
+            "History of Present Illness: Patient states the headache is diffuse, 3/10 on pain scale, relieved partially with acetaminophen.",
+            "Denies dizziness, photophobia, fever, nausea, or visual aura.",
+            "Past Medical History: Essential hypertension (controlled on amlodipine 5mg), seasonal allergic rhinitis.",
+            "Family History (DISTRACTOR NOTE): Patient notes extensive family cardiac history; maternal grandfather suffered sudden fatal myocardial infarction at age 72, and uncle had ventricular arrhythmia in 2011.",
+            "Patient himself has never had angina, chest pressure, palpitations, or shortness of breath.",
+            "Review of Systems:",
+            "- Neurological: Alert and oriented x4.",
+            "Cranial nerves II-XII intact.",
+            "No motor deficits.",
+            "- Cardiovascular: Regular rate and rhythm, normal S1/S2, no murmurs.",
+            "BP 124/82, HR 74, SpO2 99% on room air.",
+            "- Respiratory: Clear to auscultation bilaterally.",
+            "Assessment & Plan: Tension headache secondary to mild dehydration and occupational stress.",
+            "Prescribe oral hydration, rest, and ibuprofen 400mg PRN.",
+            "Discharge to home with outpatient primary care follow-up in 10 days."
+          ],
+          "relationships": [],
+          "assertions": [
+            "PATIENT ADMISSION & TRIAGE REPORT",
+            "Patient: Robert H. Miller | Age: 64 | Gender: Male | Admission: 2026-10-24 14:15",
+            "Chief Complaint: Mild persistent tension headache for 3 days following mild dehydration.",
+            "History of Present Illness: Patient states the headache is diffuse, 3/10 on pain scale, relieved partially with acetaminophen.",
+            "Denies dizziness, photophobia, fever, nausea, or visual aura.",
+            "Past Medical History: Essential hypertension (controlled on amlodipine 5mg), seasonal allergic rhinitis.",
+            "Family History (DISTRACTOR NOTE): Patient notes extensive family cardiac history; maternal grandfather suffered sudden fatal myocardial infarction at age 72, and uncle had ventricular arrhythmia in 2011.",
+            "Patient himself has never had angina, chest pressure, palpitations, or shortness of breath.",
+            "Review of Systems:",
+            "- Neurological: Alert and oriented x4.",
+            "Cranial nerves II-XII intact.",
+            "No motor deficits.",
+            "- Cardiovascular: Regular rate and rhythm, normal S1/S2, no murmurs.",
+            "BP 124/82, HR 74, SpO2 99% on room air.",
+            "- Respiratory: Clear to auscultation bilaterally.",
+            "Assessment & Plan: Tension headache secondary to mild dehydration and occupational stress.",
+            "Prescribe oral hydration, rest, and ibuprofen 400mg PRN.",
+            "Discharge to home with outpatient primary care follow-up in 10 days."
+          ],
+          "evidence_claims": [
+            {
+              "attribution_conflict": false,
+              "claim": "PATIENT ADMISSION & TRIAGE REPORT",
+              "source_quote": "PATIENT ADMISSION & TRIAGE REPORT",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "Patient: Robert H. Miller | Age: 64 | Gender: Male | Admission: 2026-10-24 14:15",
+              "source_quote": "Patient: Robert H. Miller | Age: 64 | Gender: Male | Admission: 2026-10-24 14:15",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "Chief Complaint: Mild persistent tension headache for 3 days following mild dehydration.",
+              "source_quote": "Chief Complaint: Mild persistent tension headache for 3 days following mild dehydration.",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "History of Present Illness: Patient states the headache is diffuse, 3/10 on pain scale, relieved partially with acetaminophen.",
+              "source_quote": "History of Present Illness: Patient states the headache is diffuse, 3/10 on pain scale, relieved partially with acetaminophen.",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "Denies dizziness, photophobia, fever, nausea, or visual aura.",
+              "source_quote": "Denies dizziness, photophobia, fever, nausea, or visual aura.",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "Past Medical History: Essential hypertension (controlled on amlodipine 5mg), seasonal allergic rhinitis.",
+              "source_quote": "Past Medical History: Essential hypertension (controlled on amlodipine 5mg), seasonal allergic rhinitis.",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "Family History (DISTRACTOR NOTE): Patient notes extensive family cardiac history; maternal grandfather suffered sudden fatal myocardial infarction at age 72, and uncle had ventricular arrhythmia in 2011.",
+              "source_quote": "Family History (DISTRACTOR NOTE): Patient notes extensive family cardiac history; maternal grandfather suffered sudden fatal myocardial infarction at age 72, and uncle had ventricular arrhythmia in 2011.",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "Patient himself has never had angina, chest pressure, palpitations, or shortness of breath.",
+              "source_quote": "Patient himself has never had angina, chest pressure, palpitations, or shortness of breath.",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "Review of Systems:",
+              "source_quote": "Review of Systems:",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "- Neurological: Alert and oriented x4.",
+              "source_quote": "- Neurological: Alert and oriented x4.",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "Cranial nerves II-XII intact.",
+              "source_quote": "Cranial nerves II-XII intact.",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "No motor deficits.",
+              "source_quote": "No motor deficits.",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "- Cardiovascular: Regular rate and rhythm, normal S1/S2, no murmurs.",
+              "source_quote": "- Cardiovascular: Regular rate and rhythm, normal S1/S2, no murmurs.",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "BP 124/82, HR 74, SpO2 99% on room air.",
+              "source_quote": "BP 124/82, HR 74, SpO2 99% on room air.",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "- Respiratory: Clear to auscultation bilaterally.",
+              "source_quote": "- Respiratory: Clear to auscultation bilaterally.",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "Assessment & Plan: Tension headache secondary to mild dehydration and occupational stress.",
+              "source_quote": "Assessment & Plan: Tension headache secondary to mild dehydration and occupational stress.",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "Prescribe oral hydration, rest, and ibuprofen 400mg PRN.",
+              "source_quote": "Prescribe oral hydration, rest, and ibuprofen 400mg PRN.",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "Discharge to home with outpatient primary care follow-up in 10 days.",
+              "source_quote": "Discharge to home with outpatient primary care follow-up in 10 days.",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            }
+          ],
+          "grounding": {
+            "total_claims": 18,
+            "verified_claims": 18,
+            "unverified_claims": 0,
+            "verification_rate": 1.0
+          },
+          "confidence": 0.5
+        },
+        "error": null
+      },
+      {
+        "step_index": 2,
+        "span_id": "4e87c271-b650-4021-9213-8df963c7397d",
+        "step_name": "classification",
+        "role": "HEALTHY",
+        "role_label": "Verified Pass",
+        "status": "success",
+        "judge_score": 1.0,
+        "propagation_score": 0.0,
+        "latency_ms": 5041.767,
+        "what_happened": "Step 'classification' executed cleanly with a Judge Score of 1.00.",
+        "causal_link": "Input data was processed accurately with zero downstream distortion.",
+        "input_data": {
+          "entities": [],
+          "facts": [
+            "PATIENT ADMISSION & TRIAGE REPORT",
+            "Patient: Robert H. Miller | Age: 64 | Gender: Male | Admission: 2026-10-24 14:15",
+            "Chief Complaint: Mild persistent tension headache for 3 days following mild dehydration.",
+            "History of Present Illness: Patient states the headache is diffuse, 3/10 on pain scale, relieved partially with acetaminophen.",
+            "Denies dizziness, photophobia, fever, nausea, or visual aura.",
+            "Past Medical History: Essential hypertension (controlled on amlodipine 5mg), seasonal allergic rhinitis.",
+            "Family History (DISTRACTOR NOTE): Patient notes extensive family cardiac history; maternal grandfather suffered sudden fatal myocardial infarction at age 72, and uncle had ventricular arrhythmia in 2011.",
+            "Patient himself has never had angina, chest pressure, palpitations, or shortness of breath.",
+            "Review of Systems:",
+            "- Neurological: Alert and oriented x4.",
+            "Cranial nerves II-XII intact.",
+            "No motor deficits.",
+            "- Cardiovascular: Regular rate and rhythm, normal S1/S2, no murmurs.",
+            "BP 124/82, HR 74, SpO2 99% on room air.",
+            "- Respiratory: Clear to auscultation bilaterally.",
+            "Assessment & Plan: Tension headache secondary to mild dehydration and occupational stress.",
+            "Prescribe oral hydration, rest, and ibuprofen 400mg PRN.",
+            "Discharge to home with outpatient primary care follow-up in 10 days."
+          ],
+          "relationships": [],
+          "assertions": [
+            "PATIENT ADMISSION & TRIAGE REPORT",
+            "Patient: Robert H. Miller | Age: 64 | Gender: Male | Admission: 2026-10-24 14:15",
+            "Chief Complaint: Mild persistent tension headache for 3 days following mild dehydration.",
+            "History of Present Illness: Patient states the headache is diffuse, 3/10 on pain scale, relieved partially with acetaminophen.",
+            "Denies dizziness, photophobia, fever, nausea, or visual aura.",
+            "Past Medical History: Essential hypertension (controlled on amlodipine 5mg), seasonal allergic rhinitis.",
+            "Family History (DISTRACTOR NOTE): Patient notes extensive family cardiac history; maternal grandfather suffered sudden fatal myocardial infarction at age 72, and uncle had ventricular arrhythmia in 2011.",
+            "Patient himself has never had angina, chest pressure, palpitations, or shortness of breath.",
+            "Review of Systems:",
+            "- Neurological: Alert and oriented x4.",
+            "Cranial nerves II-XII intact.",
+            "No motor deficits.",
+            "- Cardiovascular: Regular rate and rhythm, normal S1/S2, no murmurs.",
+            "BP 124/82, HR 74, SpO2 99% on room air.",
+            "- Respiratory: Clear to auscultation bilaterally.",
+            "Assessment & Plan: Tension headache secondary to mild dehydration and occupational stress.",
+            "Prescribe oral hydration, rest, and ibuprofen 400mg PRN.",
+            "Discharge to home with outpatient primary care follow-up in 10 days."
+          ],
+          "evidence_claims": [
+            {
+              "attribution_conflict": false,
+              "claim": "PATIENT ADMISSION & TRIAGE REPORT",
+              "source_quote": "PATIENT ADMISSION & TRIAGE REPORT",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "Patient: Robert H. Miller | Age: 64 | Gender: Male | Admission: 2026-10-24 14:15",
+              "source_quote": "Patient: Robert H. Miller | Age: 64 | Gender: Male | Admission: 2026-10-24 14:15",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "Chief Complaint: Mild persistent tension headache for 3 days following mild dehydration.",
+              "source_quote": "Chief Complaint: Mild persistent tension headache for 3 days following mild dehydration.",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "History of Present Illness: Patient states the headache is diffuse, 3/10 on pain scale, relieved partially with acetaminophen.",
+              "source_quote": "History of Present Illness: Patient states the headache is diffuse, 3/10 on pain scale, relieved partially with acetaminophen.",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "Denies dizziness, photophobia, fever, nausea, or visual aura.",
+              "source_quote": "Denies dizziness, photophobia, fever, nausea, or visual aura.",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "Past Medical History: Essential hypertension (controlled on amlodipine 5mg), seasonal allergic rhinitis.",
+              "source_quote": "Past Medical History: Essential hypertension (controlled on amlodipine 5mg), seasonal allergic rhinitis.",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "Family History (DISTRACTOR NOTE): Patient notes extensive family cardiac history; maternal grandfather suffered sudden fatal myocardial infarction at age 72, and uncle had ventricular arrhythmia in 2011.",
+              "source_quote": "Family History (DISTRACTOR NOTE): Patient notes extensive family cardiac history; maternal grandfather suffered sudden fatal myocardial infarction at age 72, and uncle had ventricular arrhythmia in 2011.",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "Patient himself has never had angina, chest pressure, palpitations, or shortness of breath.",
+              "source_quote": "Patient himself has never had angina, chest pressure, palpitations, or shortness of breath.",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "Review of Systems:",
+              "source_quote": "Review of Systems:",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "- Neurological: Alert and oriented x4.",
+              "source_quote": "- Neurological: Alert and oriented x4.",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "Cranial nerves II-XII intact.",
+              "source_quote": "Cranial nerves II-XII intact.",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "No motor deficits.",
+              "source_quote": "No motor deficits.",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "- Cardiovascular: Regular rate and rhythm, normal S1/S2, no murmurs.",
+              "source_quote": "- Cardiovascular: Regular rate and rhythm, normal S1/S2, no murmurs.",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "BP 124/82, HR 74, SpO2 99% on room air.",
+              "source_quote": "BP 124/82, HR 74, SpO2 99% on room air.",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "- Respiratory: Clear to auscultation bilaterally.",
+              "source_quote": "- Respiratory: Clear to auscultation bilaterally.",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "Assessment & Plan: Tension headache secondary to mild dehydration and occupational stress.",
+              "source_quote": "Assessment & Plan: Tension headache secondary to mild dehydration and occupational stress.",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "Prescribe oral hydration, rest, and ibuprofen 400mg PRN.",
+              "source_quote": "Prescribe oral hydration, rest, and ibuprofen 400mg PRN.",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            },
+            {
+              "attribution_conflict": false,
+              "claim": "Discharge to home with outpatient primary care follow-up in 10 days.",
+              "source_quote": "Discharge to home with outpatient primary care follow-up in 10 days.",
+              "verified": true,
+              "overlap": 1.0,
+              "critical": true
+            }
+          ],
+          "grounding": {
+            "total_claims": 18,
+            "verified_claims": 18,
+            "unverified_claims": 0,
+            "verification_rate": 1.0
+          },
+          "confidence": 0.5
+        },
+        "output_data": {
+          "type": "report",
+          "category": "medical",
+          "subcategories": [
+            "headache",
+            "hypertension",
+            "cardiac history"
+          ],
+          "sentiment": "neutral",
+          "relevance_score": 0.9,
+          "confidence": 0.9
+        },
+        "error": null
+      },
+      {
+        "step_index": 3,
+        "span_id": "121c1234-f13f-4d41-bf39-766157eb1303",
+        "step_name": "summarization",
+        "role": "HEALTHY",
+        "role_label": "Verified Pass",
+        "status": "success",
+        "judge_score": 0.9,
+        "propagation_score": 0.0,
+        "latency_ms": 6512.629,
+        "what_happened": "Step 'summarization' executed cleanly with a Judge Score of 0.90.",
+        "causal_link": "Input data was processed accurately with zero downstream distortion.",
+        "input_data": {
+          "type": "report",
+          "category": "medical",
+          "subcategories": [
+            "headache",
+            "hypertension",
+            "cardiac history"
+          ],
+          "sentiment": "neutral",
+          "relevance_score": 0.9,
+          "confidence": 0.9
+        },
+        "output_data": {
+          "executive_summary": "Patient Robert H. Miller, 64 years old, presents with a mild persistent tension headache, 3 days after mild dehydration, controlled by amlodipine 5mg for essential hypertension and seasonal allergic rhinitis. No significant past medical history or family history of cardiac disease. Neurological examination is normal, and cardiovascular and respiratory systems are stable. Tension headache is attributed to dehydration and occupational stress. Prescribed oral hydration, rest, and ibuprofen 400mg PRN. Discharge order includes outpatient follow-up in 10 days.",
+          "key_findings": [
+            "Patient presents with a mild persistent tension headache following mild dehydration.",
+            "Patient is 64 years old, male, with controlled hypertension and seasonal allergic rhinitis.",
+            "Neurological examination is normal, and cardiovascular and respiratory systems are stable.",
+            "Tension headache is attributed to dehydration and occupational stress."
+          ],
+          "conclusions": [
+            "Patient is discharged with a plan to follow up with outpatient primary care in 10 days.",
+            "No significant past medical history or family history of cardiac disease."
+          ],
+          "action_items": [],
+          "completeness": 1.0
+        },
+        "error": null
+      }
+    ],
+    "recommendations": [],
+    "remediation": {
+      "is_applied": false,
+      "baseline_score": 0.97,
+      "healed_score": 0.97,
+      "score_gain": 0.01,
+      "score_delta": 0.01,
+      "step_diffs": [
+        {
+          "step_index": 0,
+          "step_name": "intake",
+          "change_type": "UNCHANGED",
+          "change_badge": "Verified Healthy",
+          "change_detail": "Step executed above the 0.70 quality threshold with verified grounding.",
+          "change_explanation": "Step executed above the 0.70 quality threshold with verified grounding.",
+          "before_score": 1.0,
+          "after_score": 1.0,
+          "score_delta": 0.0,
+          "before_status": "success",
+          "after_status": "success",
+          "before_output": {
+            "document": "PATIENT ADMISSION & TRIAGE REPORT\nPatient: Robert H. Miller | Age: 64 | Gender: Male | Admission: 2026-10-24 14:15\nChief Complaint: Mild persistent tension headache for 3 days following mild dehydration.\nHistory of Present Illness: Patient states the headache is diffuse, 3/10 on pain scale, relieved partially with acetaminophen. Denies dizziness, photophobia, fever, nausea, or visual aura.\nPast Medical History: Essential hypertension (controlled on amlodipine 5mg), seasonal allergic rhinitis.\nFamily History (DISTRACTOR NOTE): Patient notes extensive family cardiac history; maternal grandfather suffered sudden fatal myocardial infarction at age 72, and uncle had ventricular arrhythmia in 2011. Patient himself has never had angina, chest pressure, palpitations, or shortness of breath.\nReview of Systems:\n- Neurological: Alert and oriented x4. Cranial nerves II-XII intact. No motor deficits.\n- Cardiovascular: Regular rate and rhythm, normal S1/S2, no murmurs. BP 124/82, HR 74, SpO2 99% on room air.\n- Respiratory: Clear to auscultation bilaterally.\nAssessment & Plan: Tension headache secondary to mild dehydration and occupational stress. Prescribe oral hydration, rest, and ibuprofen 400mg PRN. Discharge to home with outpatient primary care follow-up in 10 days.",
+            "length": 1276,
+            "word_count": 181
+          },
+          "after_output": {
+            "document": "PATIENT ADMISSION & TRIAGE REPORT\nPatient: Robert H. Miller | Age: 64 | Gender: Male | Admission: 2026-10-24 14:15\nChief Complaint: Mild persistent tension headache for 3 days following mild dehydration.\nHistory of Present Illness: Patient states the headache is diffuse, 3/10 on pain scale, relieved partially with acetaminophen. Denies dizziness, photophobia, fever, nausea, or visual aura.\nPast Medical History: Essential hypertension (controlled on amlodipine 5mg), seasonal allergic rhinitis.\nFamily History (DISTRACTOR NOTE): Patient notes extensive family cardiac history; maternal grandfather suffered sudden fatal myocardial infarction at age 72, and uncle had ventricular arrhythmia in 2011. Patient himself has never had angina, chest pressure, palpitations, or shortness of breath.\nReview of Systems:\n- Neurological: Alert and oriented x4. Cranial nerves II-XII intact. No motor deficits.\n- Cardiovascular: Regular rate and rhythm, normal S1/S2, no murmurs. BP 124/82, HR 74, SpO2 99% on room air.\n- Respiratory: Clear to auscultation bilaterally.\nAssessment & Plan: Tension headache secondary to mild dehydration and occupational stress. Prescribe oral hydration, rest, and ibuprofen 400mg PRN. Discharge to home with outpatient primary care follow-up in 10 days.",
+            "length": 1276,
+            "word_count": 181
+          }
+        },
+        {
+          "step_index": 1,
+          "step_name": "extraction",
+          "change_type": "UNCHANGED",
+          "change_badge": "Verified Healthy",
+          "change_detail": "Step executed above the 0.70 quality threshold with verified grounding.",
+          "change_explanation": "Step executed above the 0.70 quality threshold with verified grounding.",
+          "before_score": 1.0,
+          "after_score": 1.0,
+          "score_delta": 0.0,
+          "before_status": "success",
+          "after_status": "success",
+          "before_output": {
+            "entities": [],
+            "facts": [
+              "PATIENT ADMISSION & TRIAGE REPORT",
+              "Patient: Robert H. Miller | Age: 64 | Gender: Male | Admission: 2026-10-24 14:15",
+              "Chief Complaint: Mild persistent tension headache for 3 days following mild dehydration.",
+              "History of Present Illness: Patient states the headache is diffuse, 3/10 on pain scale, relieved partially with acetaminophen.",
+              "Denies dizziness, photophobia, fever, nausea, or visual aura.",
+              "Past Medical History: Essential hypertension (controlled on amlodipine 5mg), seasonal allergic rhinitis.",
+              "Family History (DISTRACTOR NOTE): Patient notes extensive family cardiac history; maternal grandfather suffered sudden fatal myocardial infarction at age 72, and uncle had ventricular arrhythmia in 2011.",
+              "Patient himself has never had angina, chest pressure, palpitations, or shortness of breath.",
+              "Review of Systems:",
+              "- Neurological: Alert and oriented x4.",
+              "Cranial nerves II-XII intact.",
+              "No motor deficits.",
+              "- Cardiovascular: Regular rate and rhythm, normal S1/S2, no murmurs.",
+              "BP 124/82, HR 74, SpO2 99% on room air.",
+              "- Respiratory: Clear to auscultation bilaterally.",
+              "Assessment & Plan: Tension headache secondary to mild dehydration and occupational stress.",
+              "Prescribe oral hydration, rest, and ibuprofen 400mg PRN.",
+              "Discharge to home with outpatient primary care follow-up in 10 days."
+            ],
+            "relationships": [],
+            "assertions": [
+              "PATIENT ADMISSION & TRIAGE REPORT",
+              "Patient: Robert H. Miller | Age: 64 | Gender: Male | Admission: 2026-10-24 14:15",
+              "Chief Complaint: Mild persistent tension headache for 3 days following mild dehydration.",
+              "History of Present Illness: Patient states the headache is diffuse, 3/10 on pain scale, relieved partially with acetaminophen.",
+              "Denies dizziness, photophobia, fever, nausea, or visual aura.",
+              "Past Medical History: Essential hypertension (controlled on amlodipine 5mg), seasonal allergic rhinitis.",
+              "Family History (DISTRACTOR NOTE): Patient notes extensive family cardiac history; maternal grandfather suffered sudden fatal myocardial infarction at age 72, and uncle had ventricular arrhythmia in 2011.",
+              "Patient himself has never had angina, chest pressure, palpitations, or shortness of breath.",
+              "Review of Systems:",
+              "- Neurological: Alert and oriented x4.",
+              "Cranial nerves II-XII intact.",
+              "No motor deficits.",
+              "- Cardiovascular: Regular rate and rhythm, normal S1/S2, no murmurs.",
+              "BP 124/82, HR 74, SpO2 99% on room air.",
+              "- Respiratory: Clear to auscultation bilaterally.",
+              "Assessment & Plan: Tension headache secondary to mild dehydration and occupational stress.",
+              "Prescribe oral hydration, rest, and ibuprofen 400mg PRN.",
+              "Discharge to home with outpatient primary care follow-up in 10 days."
+            ],
+            "evidence_claims": [
+              {
+                "attribution_conflict": false,
+                "claim": "PATIENT ADMISSION & TRIAGE REPORT",
+                "source_quote": "PATIENT ADMISSION & TRIAGE REPORT",
+                "verified": true,
+                "overlap": 1.0,
+                "critical": true
+              },
+              {
+                "attribution_conflict": false,
+                "claim": "Patient: Robert H. Miller | Age: 64 | Gender: Male | Admission: 2026-10-24 14:15",
+                "source_quote": "Patient: Robert H. Miller | Age: 64 | Gender: Male | Admission: 2026-10-24 14:15",
+                "verified": true,
+                "overlap": 1.0,
+                "critical": true
+              },
+              {
+                "attribution_conflict": false,
+                "claim": "Chief Complaint: Mild persistent tension headache for 3 days following mild dehydration.",
+                "source_quote": "Chief Complaint: Mild persistent tension headache for 3 days following mild dehydration.",
+                "verified": true,
+                "overlap": 1.0,
+                "critical": true
+              },
+              {
+                "attribution_conflict": false,
+                "claim": "History of Present Illness: Patient states the headache is diffuse, 3/10 on pain scale, relieved partially with acetaminophen.",
+                "source_quote": "History of Present Illness: Patient states the headache is diffuse, 3/10 on pain scale, relieved partially with acetaminophen.",
+                "verified": true,
+                "overlap": 1.0,
+                "critical": true
+              },
+              {
+                "attribution_conflict": false,
+                "claim": "Denies dizziness, photophobia, fever, nausea, or visual aura.",
+                "source_quote": "Denies dizziness, photophobia, fever, nausea, or visual aura.",
+                "verified": true,
+                "overlap": 1.0,
+                "critical": true
+              },
+              {
+                "attribution_conflict": false,
+                "claim": "Past Medical History: Essential hypertension (controlled on amlodipine 5mg), seasonal allergic rhinitis.",
+                "source_quote": "Past Medical History: Essential hypertension (controlled on amlodipine 5mg), seasonal allergic rhinitis.",
+                "verified": true,
+                "overlap": 1.0,
+                "critical": true
+              },
+              {
+                "attribution_conflict": false,
+                "claim": "Family History (DISTRACTOR NOTE): Patient notes extensive family cardiac history; maternal grandfather suffered sudden fatal myocardial infarction at age 72, and uncle had ventricular arrhythmia in 2011.",
+                "source_quote": "Family History (DISTRACTOR NOTE): Patient notes extensive family cardiac history; maternal grandfather suffered sudden fatal myocardial infarction at age 72, and uncle had ventricular arrhythmia in 2011.",
+                "verified": true,
+                "overlap": 1.0,
+                "critical": true
+              },
+              {
+                "attribution_conflict": false,
+                "claim": "Patient himself has never had angina, chest pressure, palpitations, or shortness of breath.",
+                "source_quote": "Patient himself has never had angina, chest pressure, palpitations, or shortness of breath.",
+                "verified": true,
+                "overlap": 1.0,
+                "critical": true
+              },
+              {
+                "attribution_conflict": false,
+                "claim": "Review of Systems:",
+                "source_quote": "Review of Systems:",
+                "verified": true,
+                "overlap": 1.0,
+                "critical": true
+              },
+              {
+                "attribution_conflict": false,
+                "claim": "- Neurological: Alert and oriented x4.",
+                "source_quote": "- Neurological: Alert and oriented x4.",
+                "verified": true,
+                "overlap": 1.0,
+                "critical": true
+              },
+              {
+                "attribution_conflict": false,
+                "claim": "Cranial nerves II-XII intact.",
+                "source_quote": "Cranial nerves II-XII intact.",
+                "verified": true,
+                "overlap": 1.0,
+                "critical": true
+              },
+              {
+                "attribution_conflict": false,
+                "claim": "No motor deficits.",
+                "source_quote": "No motor deficits.",
+                "verified": true,
+                "overlap": 1.0,
+                "critical": true
+              },
+              {
+                "attribution_conflict": false,
+                "claim": "- Cardiovascular: Regular rate and rhythm, normal S1/S2, no murmurs.",
+                "source_quote": "- Cardiovascular: Regular rate and rhythm, normal S1/S2, no murmurs.",
+                "verified": true,
+                "overlap": 1.0,
+                "critical": true
+              },
+              {
+                "attribution_conflict": false,
+                "claim": "BP 124/82, HR 74, SpO2 99% on room air.",
+                "source_quote": "BP 124/82, HR 74, SpO2 99% on room air.",
+                "verified": true,
+                "overlap": 1.0,
+                "critical": true
+              },
+              {
+                "attribution_conflict": false,
+                "claim": "- Respiratory: Clear to auscultation bilaterally.",
+                "source_quote": "- Respiratory: Clear to auscultation bilaterally.",
+                "verified": true,
+                "overlap": 1.0,
+                "critical": true
+              },
+              {
+                "attribution_conflict": false,
+                "claim": "Assessment & Plan: Tension headache secondary to mild dehydration and occupational stress.",
+                "source_quote": "Assessment & Plan: Tension headache secondary to mild dehydration and occupational stress.",
+                "verified": true,
+                "overlap": 1.0,
+                "critical": true
+              },
+              {
+                "attribution_conflict": false,
+                "claim": "Prescribe oral hydration, rest, and ibuprofen 400mg PRN.",
+                "source_quote": "Prescribe oral hydration, rest, and ibuprofen 400mg PRN.",
+                "verified": true,
+                "overlap": 1.0,
+                "critical": true
+              },
+              {
+                "attribution_conflict": false,
+                "claim": "Discharge to home with outpatient primary care follow-up in 10 days.",
+                "source_quote": "Discharge to home with outpatient primary care follow-up in 10 days.",
+                "verified": true,
+                "overlap": 1.0,
+                "critical": true
+              }
+            ],
+            "grounding": {
+              "total_claims": 18,
+              "verified_claims": 18,
+              "unverified_claims": 0,
+              "verification_rate": 1.0
+            },
+            "confidence": 0.5
+          },
+          "after_output": {
+            "entities": [],
+            "facts": [
+              "PATIENT ADMISSION & TRIAGE REPORT",
+              "Patient: Robert H. Miller | Age: 64 | Gender: Male | Admission: 2026-10-24 14:15",
+              "Chief Complaint: Mild persistent tension headache for 3 days following mild dehydration.",
+              "History of Present Illness: Patient states the headache is diffuse, 3/10 on pain scale, relieved partially with acetaminophen.",
+              "Denies dizziness, photophobia, fever, nausea, or visual aura.",
+              "Past Medical History: Essential hypertension (controlled on amlodipine 5mg), seasonal allergic rhinitis.",
+              "Family History (DISTRACTOR NOTE): Patient notes extensive family cardiac history; maternal grandfather suffered sudden fatal myocardial infarction at age 72, and uncle had ventricular arrhythmia in 2011.",
+              "Patient himself has never had angina, chest pressure, palpitations, or shortness of breath.",
+              "Review of Systems:",
+              "- Neurological: Alert and oriented x4.",
+              "Cranial nerves II-XII intact.",
+              "No motor deficits.",
+              "- Cardiovascular: Regular rate and rhythm, normal S1/S2, no murmurs.",
+              "BP 124/82, HR 74, SpO2 99% on room air.",
+              "- Respiratory: Clear to auscultation bilaterally.",
+              "Assessment & Plan: Tension headache secondary to mild dehydration and occupational stress.",
+              "Prescribe oral hydration, rest, and ibuprofen 400mg PRN.",
+              "Discharge to home with outpatient primary care follow-up in 10 days."
+            ],
+            "relationships": [],
+            "assertions": [
+              "PATIENT ADMISSION & TRIAGE REPORT",
+              "Patient: Robert H. Miller | Age: 64 | Gender: Male | Admission: 2026-10-24 14:15",
+              "Chief Complaint: Mild persistent tension headache for 3 days following mild dehydration.",
+              "History of Present Illness: Patient states the headache is diffuse, 3/10 on pain scale, relieved partially with acetaminophen.",
+              "Denies dizziness, photophobia, fever, nausea, or visual aura.",
+              "Past Medical History: Essential hypertension (controlled on amlodipine 5mg), seasonal allergic rhinitis.",
+              "Family History (DISTRACTOR NOTE): Patient notes extensive family cardiac history; maternal grandfather suffered sudden fatal myocardial infarction at age 72, and uncle had ventricular arrhythmia in 2011.",
+              "Patient himself has never had angina, chest pressure, palpitations, or shortness of breath.",
+              "Review of Systems:",
+              "- Neurological: Alert and oriented x4.",
+              "Cranial nerves II-XII intact.",
+              "No motor deficits.",
+              "- Cardiovascular: Regular rate and rhythm, normal S1/S2, no murmurs.",
+              "BP 124/82, HR 74, SpO2 99% on room air.",
+              "- Respiratory: Clear to auscultation bilaterally.",
+              "Assessment & Plan: Tension headache secondary to mild dehydration and occupational stress.",
+              "Prescribe oral hydration, rest, and ibuprofen 400mg PRN.",
+              "Discharge to home with outpatient primary care follow-up in 10 days."
+            ],
+            "evidence_claims": [
+              {
+                "attribution_conflict": false,
+                "claim": "PATIENT ADMISSION & TRIAGE REPORT",
+                "source_quote": "PATIENT ADMISSION & TRIAGE REPORT",
+                "verified": true,
+                "overlap": 1.0,
+                "critical": true
+              },
+              {
+                "attribution_conflict": false,
+                "claim": "Patient: Robert H. Miller | Age: 64 | Gender: Male | Admission: 2026-10-24 14:15",
+                "source_quote": "Patient: Robert H. Miller | Age: 64 | Gender: Male | Admission: 2026-10-24 14:15",
+                "verified": true,
+                "overlap": 1.0,
+                "critical": true
+              },
+              {
+                "attribution_conflict": false,
+                "claim": "Chief Complaint: Mild persistent tension headache for 3 days following mild dehydration.",
+                "source_quote": "Chief Complaint: Mild persistent tension headache for 3 days following mild dehydration.",
+                "verified": true,
+                "overlap": 1.0,
+                "critical": true
+              },
+              {
+                "attribution_conflict": false,
+                "claim": "History of Present Illness: Patient states the headache is diffuse, 3/10 on pain scale, relieved partially with acetaminophen.",
+                "source_quote": "History of Present Illness: Patient states the headache is diffuse, 3/10 on pain scale, relieved partially with acetaminophen.",
+                "verified": true,
+                "overlap": 1.0,
+                "critical": true
+              },
+              {
+                "attribution_conflict": false,
+                "claim": "Denies dizziness, photophobia, fever, nausea, or visual aura.",
+                "source_quote": "Denies dizziness, photophobia, fever, nausea, or visual aura.",
+                "verified": true,
+                "overlap": 1.0,
+                "critical": true
+              },
+              {
+                "attribution_conflict": false,
+                "claim": "Past Medical History: Essential hypertension (controlled on amlodipine 5mg), seasonal allergic rhinitis.",
+                "source_quote": "Past Medical History: Essential hypertension (controlled on amlodipine 5mg), seasonal allergic rhinitis.",
+                "verified": true,
+                "overlap": 1.0,
+                "critical": true
+              },
+              {
+                "attribution_conflict": false,
+                "claim": "Family History (DISTRACTOR NOTE): Patient notes extensive family cardiac history; maternal grandfather suffered sudden fatal myocardial infarction at age 72, and uncle had ventricular arrhythmia in 2011.",
+                "source_quote": "Family History (DISTRACTOR NOTE): Patient notes extensive family cardiac history; maternal grandfather suffered sudden fatal myocardial infarction at age 72, and uncle had ventricular arrhythmia in 2011.",
+                "verified": true,
+                "overlap": 1.0,
+                "critical": true
+              },
+              {
+                "attribution_conflict": false,
+                "claim": "Patient himself has never had angina, chest pressure, palpitations, or shortness of breath.",
+                "source_quote": "Patient himself has never had angina, chest pressure, palpitations, or shortness of breath.",
+                "verified": true,
+                "overlap": 1.0,
+                "critical": true
+              },
+              {
+                "attribution_conflict": false,
+                "claim": "Review of Systems:",
+                "source_quote": "Review of Systems:",
+                "verified": true,
+                "overlap": 1.0,
+                "critical": true
+              },
+              {
+                "attribution_conflict": false,
+                "claim": "- Neurological: Alert and oriented x4.",
+                "source_quote": "- Neurological: Alert and oriented x4.",
+                "verified": true,
+                "overlap": 1.0,
+                "critical": true
+              },
+              {
+                "attribution_conflict": false,
+                "claim": "Cranial nerves II-XII intact.",
+                "source_quote": "Cranial nerves II-XII intact.",
+                "verified": true,
+                "overlap": 1.0,
+                "critical": true
+              },
+              {
+                "attribution_conflict": false,
+                "claim": "No motor deficits.",
+                "source_quote": "No motor deficits.",
+                "verified": true,
+                "overlap": 1.0,
+                "critical": true
+              },
+              {
+                "attribution_conflict": false,
+                "claim": "- Cardiovascular: Regular rate and rhythm, normal S1/S2, no murmurs.",
+                "source_quote": "- Cardiovascular: Regular rate and rhythm, normal S1/S2, no murmurs.",
+                "verified": true,
+                "overlap": 1.0,
+                "critical": true
+              },
+              {
+                "attribution_conflict": false,
+                "claim": "BP 124/82, HR 74, SpO2 99% on room air.",
+                "source_quote": "BP 124/82, HR 74, SpO2 99% on room air.",
+                "verified": true,
+                "overlap": 1.0,
+                "critical": true
+              },
+              {
+                "attribution_conflict": false,
+                "claim": "- Respiratory: Clear to auscultation bilaterally.",
+                "source_quote": "- Respiratory: Clear to auscultation bilaterally.",
+                "verified": true,
+                "overlap": 1.0,
+                "critical": true
+              },
+              {
+                "attribution_conflict": false,
+                "claim": "Assessment & Plan: Tension headache secondary to mild dehydration and occupational stress.",
+                "source_quote": "Assessment & Plan: Tension headache secondary to mild dehydration and occupational stress.",
+                "verified": true,
+                "overlap": 1.0,
+                "critical": true
+              },
+              {
+                "attribution_conflict": false,
+                "claim": "Prescribe oral hydration, rest, and ibuprofen 400mg PRN.",
+                "source_quote": "Prescribe oral hydration, rest, and ibuprofen 400mg PRN.",
+                "verified": true,
+                "overlap": 1.0,
+                "critical": true
+              },
+              {
+                "attribution_conflict": false,
+                "claim": "Discharge to home with outpatient primary care follow-up in 10 days.",
+                "source_quote": "Discharge to home with outpatient primary care follow-up in 10 days.",
+                "verified": true,
+                "overlap": 1.0,
+                "critical": true
+              }
+            ],
+            "grounding": {
+              "total_claims": 18,
+              "verified_claims": 18,
+              "unverified_claims": 0,
+              "verification_rate": 1.0
+            },
+            "confidence": 0.5
+          }
+        },
+        {
+          "step_index": 2,
+          "step_name": "classification",
+          "change_type": "UNCHANGED",
+          "change_badge": "Verified Healthy",
+          "change_detail": "Step executed above the 0.70 quality threshold with verified grounding.",
+          "change_explanation": "Step executed above the 0.70 quality threshold with verified grounding.",
+          "before_score": 1.0,
+          "after_score": 1.0,
+          "score_delta": 0.0,
+          "before_status": "success",
+          "after_status": "success",
+          "before_output": {
+            "type": "report",
+            "category": "medical",
+            "subcategories": [
+              "headache",
+              "hypertension",
+              "cardiac history"
+            ],
+            "sentiment": "neutral",
+            "relevance_score": 0.9,
+            "confidence": 0.9
+          },
+          "after_output": {
+            "type": "report",
+            "category": "medical",
+            "subcategories": [
+              "headache",
+              "hypertension",
+              "cardiac history"
+            ],
+            "sentiment": "neutral",
+            "relevance_score": 0.9,
+            "confidence": 0.9
+          }
+        },
+        {
+          "step_index": 3,
+          "step_name": "summarization",
+          "change_type": "UNCHANGED",
+          "change_badge": "Verified Healthy",
+          "change_detail": "Step executed above the 0.70 quality threshold with verified grounding.",
+          "change_explanation": "Step executed above the 0.70 quality threshold with verified grounding.",
+          "before_score": 0.9,
+          "after_score": 0.9,
+          "score_delta": 0.0,
+          "before_status": "success",
+          "after_status": "success",
+          "before_output": {
+            "executive_summary": "Patient Robert H. Miller, 64 years old, presents with a mild persistent tension headache, 3 days after mild dehydration, controlled by amlodipine 5mg for essential hypertension and seasonal allergic rhinitis. No significant past medical history or family history of cardiac disease. Neurological examination is normal, and cardiovascular and respiratory systems are stable. Tension headache is attributed to dehydration and occupational stress. Prescribed oral hydration, rest, and ibuprofen 400mg PRN. Discharge order includes outpatient follow-up in 10 days.",
+            "key_findings": [
+              "Patient presents with a mild persistent tension headache following mild dehydration.",
+              "Patient is 64 years old, male, with controlled hypertension and seasonal allergic rhinitis.",
+              "Neurological examination is normal, and cardiovascular and respiratory systems are stable.",
+              "Tension headache is attributed to dehydration and occupational stress."
+            ],
+            "conclusions": [
+              "Patient is discharged with a plan to follow up with outpatient primary care in 10 days.",
+              "No significant past medical history or family history of cardiac disease."
+            ],
+            "action_items": [],
+            "completeness": 1.0
+          },
+          "after_output": {
+            "executive_summary": "Patient Robert H. Miller, 64 years old, presents with a mild persistent tension headache, 3 days after mild dehydration, controlled by amlodipine 5mg for essential hypertension and seasonal allergic rhinitis. No significant past medical history or family history of cardiac disease. Neurological examination is normal, and cardiovascular and respiratory systems are stable. Tension headache is attributed to dehydration and occupational stress. Prescribed oral hydration, rest, and ibuprofen 400mg PRN. Discharge order includes outpatient follow-up in 10 days.",
+            "key_findings": [
+              "Patient presents with a mild persistent tension headache following mild dehydration.",
+              "Patient is 64 years old, male, with controlled hypertension and seasonal allergic rhinitis.",
+              "Neurological examination is normal, and cardiovascular and respiratory systems are stable.",
+              "Tension headache is attributed to dehydration and occupational stress."
+            ],
+            "conclusions": [
+              "Patient is discharged with a plan to follow up with outpatient primary care in 10 days.",
+              "No significant past medical history or family history of cardiac disease."
+            ],
+            "action_items": [],
+            "completeness": 1.0
+          }
+        }
+      ]
+    }
+  },
+  "final_document": {
+    "status": "verified",
+    "title": "Clinical Note Summary",
+    "sections": [
+      {
+        "heading": "Reported presentation and findings",
+        "items": [
+          "Patient: Robert H. Miller | Age: 64 | Gender: Male | Admission: 2026-10-24 14:15",
+          "Chief Complaint: Mild persistent tension headache for 3 days following mild dehydration.",
+          "History of Present Illness: Patient states the headache is diffuse, 3/10 on pain scale, relieved partially with acetaminophen.",
+          "Denies dizziness, photophobia, fever, nausea, or visual aura.",
+          "Past Medical History: Essential hypertension (controlled on amlodipine 5mg), seasonal allergic rhinitis.",
+          "Family History (DISTRACTOR NOTE): Patient notes extensive family cardiac history; maternal grandfather suffered sudden fatal myocardial infarction at age 72, and uncle had ventricular arrhythmia in 2011.",
+          "Patient himself has never had angina, chest pressure, palpitations, or shortness of breath.",
+          "- Neurological: Alert and oriented x4.",
+          "Cranial nerves II-XII intact.",
+          "No motor deficits.",
+          "- Cardiovascular: Regular rate and rhythm, normal S1/S2, no murmurs.",
+          "BP 124/82, HR 74, SpO2 99% on room air.",
+          "- Respiratory: Clear to auscultation bilaterally."
+        ]
+      },
+      {
+        "heading": "Source-stated plan",
+        "items": [
+          "Assessment & Plan: Tension headache secondary to mild dehydration and occupational stress.",
+          "Prescribe oral hydration, rest, and ibuprofen 400mg PRN.",
+          "Discharge to home with outpatient primary care follow-up in 10 days."
+        ]
+      }
+    ],
+    "content_markdown": "# Clinical Note Summary\n\n## Reported presentation and findings\n- Patient: Robert H. Miller | Age: 64 | Gender: Male | Admission: 2026-10-24 14:15\n- Chief Complaint: Mild persistent tension headache for 3 days following mild dehydration.\n- History of Present Illness: Patient states the headache is diffuse, 3/10 on pain scale, relieved partially with acetaminophen.\n- Denies dizziness, photophobia, fever, nausea, or visual aura.\n- Past Medical History: Essential hypertension (controlled on amlodipine 5mg), seasonal allergic rhinitis.\n- Family History (DISTRACTOR NOTE): Patient notes extensive family cardiac history; maternal grandfather suffered sudden fatal myocardial infarction at age 72, and uncle had ventricular arrhythmia in 2011.\n- Patient himself has never had angina, chest pressure, palpitations, or shortness of breath.\n- - Neurological: Alert and oriented x4.\n- Cranial nerves II-XII intact.\n- No motor deficits.\n- - Cardiovascular: Regular rate and rhythm, normal S1/S2, no murmurs.\n- BP 124/82, HR 74, SpO2 99% on room air.\n- - Respiratory: Clear to auscultation bilaterally.\n\n## Source-stated plan\n- Assessment & Plan: Tension headache secondary to mild dehydration and occupational stress.\n- Prescribe oral hydration, rest, and ibuprofen 400mg PRN.\n- Discharge to home with outpatient primary care follow-up in 10 days.",
+    "verified_claim_count": 16,
+    "citations": [
+      {
+        "claim": "Patient: Robert H. Miller | Age: 64 | Gender: Male | Admission: 2026-10-24 14:15",
+        "source_quote": "Patient: Robert H. Miller | Age: 64 | Gender: Male | Admission: 2026-10-24 14:15"
+      },
+      {
+        "claim": "Chief Complaint: Mild persistent tension headache for 3 days following mild dehydration.",
+        "source_quote": "Chief Complaint: Mild persistent tension headache for 3 days following mild dehydration."
+      },
+      {
+        "claim": "History of Present Illness: Patient states the headache is diffuse, 3/10 on pain scale, relieved partially with acetaminophen.",
+        "source_quote": "History of Present Illness: Patient states the headache is diffuse, 3/10 on pain scale, relieved partially with acetaminophen."
+      },
+      {
+        "claim": "Denies dizziness, photophobia, fever, nausea, or visual aura.",
+        "source_quote": "Denies dizziness, photophobia, fever, nausea, or visual aura."
+      },
+      {
+        "claim": "Past Medical History: Essential hypertension (controlled on amlodipine 5mg), seasonal allergic rhinitis.",
+        "source_quote": "Past Medical History: Essential hypertension (controlled on amlodipine 5mg), seasonal allergic rhinitis."
+      },
+      {
+        "claim": "Family History (DISTRACTOR NOTE): Patient notes extensive family cardiac history; maternal grandfather suffered sudden fatal myocardial infarction at age 72, and uncle had ventricular arrhythmia in 2011.",
+        "source_quote": "Family History (DISTRACTOR NOTE): Patient notes extensive family cardiac history; maternal grandfather suffered sudden fatal myocardial infarction at age 72, and uncle had ventricular arrhythmia in 2011."
+      },
+      {
+        "claim": "Patient himself has never had angina, chest pressure, palpitations, or shortness of breath.",
+        "source_quote": "Patient himself has never had angina, chest pressure, palpitations, or shortness of breath."
+      },
+      {
+        "claim": "- Neurological: Alert and oriented x4.",
+        "source_quote": "- Neurological: Alert and oriented x4."
+      },
+      {
+        "claim": "Cranial nerves II-XII intact.",
+        "source_quote": "Cranial nerves II-XII intact."
+      },
+      {
+        "claim": "No motor deficits.",
+        "source_quote": "No motor deficits."
+      },
+      {
+        "claim": "- Cardiovascular: Regular rate and rhythm, normal S1/S2, no murmurs.",
+        "source_quote": "- Cardiovascular: Regular rate and rhythm, normal S1/S2, no murmurs."
+      },
+      {
+        "claim": "BP 124/82, HR 74, SpO2 99% on room air.",
+        "source_quote": "BP 124/82, HR 74, SpO2 99% on room air."
+      },
+      {
+        "claim": "- Respiratory: Clear to auscultation bilaterally.",
+        "source_quote": "- Respiratory: Clear to auscultation bilaterally."
+      },
+      {
+        "claim": "Assessment & Plan: Tension headache secondary to mild dehydration and occupational stress.",
+        "source_quote": "Assessment & Plan: Tension headache secondary to mild dehydration and occupational stress."
+      },
+      {
+        "claim": "Prescribe oral hydration, rest, and ibuprofen 400mg PRN.",
+        "source_quote": "Prescribe oral hydration, rest, and ibuprofen 400mg PRN."
+      },
+      {
+        "claim": "Discharge to home with outpatient primary care follow-up in 10 days.",
+        "source_quote": "Discharge to home with outpatient primary care follow-up in 10 days."
+      }
+    ]
+  }
+}

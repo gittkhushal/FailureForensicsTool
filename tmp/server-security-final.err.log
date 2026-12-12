@@ -1,0 +1,51 @@
+INFO:     Started server process [14776]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+JSON parse attempt 1/2 failed: Unable to extract valid JSON from response. Response: {
+  "entities": [
+    {
+      "type": "organization",
+      "context": "NEXUS DYNAMICS CORP",
+      "name": "NEXUS DYNAMICS CORP"
+    },
+    {
+      "type": "organization",
+      "context": "Q3",
+    ...
+JSON parse attempt 2/2 failed: Unable to extract valid JSON from response. Response: {
+  "entities": [
+    {
+      "type": "person",
+      "context": "Nexus Dynamics Corp. CEO"
+    },
+    {
+      "type": "organization",
+      "context": "Nexus Dynamics Corp."
+    },
+    {
+      "type"...
+Failed to parse JSON after 2 attempts. Last response: {
+  "entities": [
+    {
+      "type": "person",
+      "context": "Nexus Dynamics Corp. CEO"
+    },
+    {
+      "type": "organization",
+      "context": "Nexus Dynamics Corp."
+    },
+    {
+      "type"...
+LLM extraction failed: Failed to parse JSON after 2 attempts. Last response: {
+  "entities": [
+    {
+      "type": "person",
+      "context": "Nexus Dynamics Corp. CEO"
+    },
+    {
+      "type": "organization",
+      "context": "Nexus Dynamics Corp."
+    },
+    {
+      "type"..., using fallback

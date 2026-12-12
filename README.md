@@ -55,11 +55,83 @@ python -m pytest tests/ -q
 # Run research evaluation (5 scenarios)
 python research/run_evaluation.py
 
-# Launch interactive UI
-python -m streamlit run app.py
+# Launch the primary FastAPI + web UI
+python -m uvicorn server:app --host 127.0.0.1 --port 8000
 ```
 
-The UI will open at `http://localhost:8501` with 7 interactive pages for pipeline management and failure analysis.
+Open `http://localhost:8000`. Start `ollama serve` first for live local-model
+execution. The Streamlit dashboard remains available as an alternative:
+`python -m streamlit run app.py`.
+
+### Corrected paper downloads
+
+In the web UI, paste a paragraph or upload a PDF, DOCX, or text file. Client view
+uses **Improve writing** for every input size, with complete processing up to
+250,000 extracted characters. Before running, select whether you want a PDF
+download. The corrected text always appears on screen. The PDF option can also
+be enabled after a run without repeating model calls; export happens only when
+the download button is clicked. Developer tools retains the separate forensic
+analysis and paper-preflight tasks.
+
+For layout-preserving downloads, upload the original `.docx`.
+The app applies small language edits to the original Word XML and offers a
+corrected Word file plus a PDF converted by Microsoft Word on Windows. Install
+the Windows dependencies from `requirements.txt` and use a desktop session with
+Microsoft Word installed for PDF conversion. If conversion is unavailable, the
+corrected DOCX can still be downloaded and exported from Word manually.
+
+The optional formatting cleanup restores the source document's named heading
+and caption styles; it does not impose a new IEEE template or change columns,
+page dimensions, or margins. Images, tables, equation XML, links, headers,
+footers and reference entries are retained. Complex paragraphs are skipped for
+language editing, and changes can reflow the document. Review the change list
+before submitting. Uploading a PDF or pasting text still creates a newly typeset
+draft because the original Word layout is unavailable. No model training or
+scientific fact validation is performed by the proofreading mode.
+
+### Writing-quality checks and repairs
+
+In **Proofreading model**, choose **Qwen (local)** for offline work or **Gemini
+(cloud)** to send extracted prose to the Gemini Developer API. Gemini uses
+`gemini-3.5-flash-lite` by default. Create a Developer API key in
+[Google AI Studio](https://aistudio.google.com/apikey), set `GEMINI_API_KEY`
+in the server's local `.env` (or its environment), and restart the server.
+`GEMINI_MODEL` optionally overrides the model. Verify the project's quota and
+data terms in AI Studio. If Gemini hits a quota or network error, select
+Qwen and run again. Downloads use the same export path for either model.
+
+For a short comparison on identical inputs, run:
+
+```bash
+python -m research.benchmark_writing --live --short --provider ollama
+python -m research.benchmark_writing --live --short --provider gemini
+```
+
+The two reports are saved separately in `research/results/`. Compare elapsed
+time, expected matches, clean controls, and the actual corrected text.
+
+Proofreading now runs as a traced writing pipeline. Each bounded text part receives
+local agreement checks, a model correction pass, a separate grammar review, and
+up to two targeted repair/review attempts. Source-position edits handle repeated
+words. Guards reject changes to numbers, citations, technical expressions,
+negation and modal qualifications, as well as newly duplicated punctuation.
+The reviewer defaults to the same local model in a separate call; it is not an
+independent-model consensus system.
+
+Developer tools shows the stage traces, rejected edits, review scores, repair
+acceptance, and per-part failure/PS/RCC analysis. Propagation is not calculated
+across independent document parts. Traces and failures use the existing SQLite
+repositories. A document is marked `needs_review` when the final check still
+finds issues or does not pass, and `partial` if a model/reviewer call fails.
+Passing checks means no known issues were found by these bounded checks, not
+proof of perfect grammar or factual correctness. DOCX review covers eligible
+prose; complex content and reference entries remain protected.
+
+Run the labelled live regression set explicitly with:
+`python -m research.benchmark_writing --live`.
+The report in `research/results/writing_benchmark.json` records reference-case
+matches and clean controls; it is a small regression set rather than a general
+proofreading accuracy estimate.
 
 ---
 
@@ -174,6 +246,10 @@ The UI will open at `http://localhost:8501` with 7 interactive pages for pipelin
 
 ### Propagation Score (PS)
 
+The current implementation uses the baseline-normalized model documented in
+[`docs/metrics.md`](docs/metrics.md). Historical examples below may describe an
+earlier distance-decay variant.
+
 Quantifies how much a failure in one step propagates to downstream steps:
 
 ```
@@ -189,6 +265,10 @@ where:
 **Interpretation**: Combines severity of failure with temporal proximity
 
 ### Root Cause Confidence (RCC)
+
+The current implementation uses the four-signal RCC model documented in
+[`docs/metrics.md`](docs/metrics.md). Historical examples below may describe an
+earlier two-signal variant.
 
 Identifies the most likely root cause of observed failures:
 

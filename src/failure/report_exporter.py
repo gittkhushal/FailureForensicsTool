@@ -38,7 +38,7 @@ class ForensicsReportExporter:
         
         if failure and root_cause:
             md.append(f"- **Primary Root Cause:** Step `{root_cause.root_step_name}`")
-            md.append(f"- **Root Cause Confidence (RCC):** `{root_cause.root_cause_confidence:.1%}`")
+            md.append(f"- **Root Candidate Score (RCS):** `{root_cause.root_cause_confidence:.3f}`")
             if propagation:
                 md.append(f"- **Propagation Score (PS):** `{propagation.overall_propagation_score:.2f}` ({len(propagation.affected_spans)} downstream steps impacted)")
             md.append(f"\n> **Diagnostic Finding:** {root_cause.reasoning}\n")

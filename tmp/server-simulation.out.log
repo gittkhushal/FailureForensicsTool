@@ -1,0 +1,10 @@
+INFO:     127.0.0.1:54183 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54184 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56189 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56189 - "GET /static/style.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56189 - "GET /static/app.js?v=simulation-fix-5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54901 - "GET /api/presets HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54901 - "GET /api/traces?limit=12 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56189 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60594 - "POST /api/pipeline/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60594 - "GET /api/traces?limit=12 HTTP/1.1" 200 OK

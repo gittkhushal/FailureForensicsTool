@@ -1,0 +1,268 @@
+{
+  "original_pages": [
+    {
+      "page": 1,
+      "size": [
+        612.0,
+        792.0
+      ],
+      "images": 0,
+      "characters": 5965
+    },
+    {
+      "page": 2,
+      "size": [
+        612.0,
+        792.0
+      ],
+      "images": 1,
+      "characters": 4034
+    },
+    {
+      "page": 3,
+      "size": [
+        612.0,
+        792.0
+      ],
+      "images": 2,
+      "characters": 3258
+    },
+    {
+      "page": 4,
+      "size": [
+        612.0,
+        792.0
+      ],
+      "images": 2,
+      "characters": 2810
+    },
+    {
+      "page": 5,
+      "size": [
+        612.0,
+        792.0
+      ],
+      "images": 1,
+      "characters": 3880
+    },
+    {
+      "page": 6,
+      "size": [
+        612.0,
+        792.0
+      ],
+      "images": 0,
+      "characters": 5580
+    },
+    {
+      "page": 7,
+      "size": [
+        612.0,
+        792.0
+      ],
+      "images": 0,
+      "characters": 2751
+    }
+  ],
+  "output_pages": [
+    {
+      "page": 1,
+      "size": [
+        612.0,
+        792.0
+      ],
+      "images": 0,
+      "characters": 5973
+    },
+    {
+      "page": 2,
+      "size": [
+        612.0,
+        792.0
+      ],
+      "images": 1,
+      "characters": 4034
+    },
+    {
+      "page": 3,
+      "size": [
+        612.0,
+        792.0
+      ],
+      "images": 2,
+      "characters": 3258
+    },
+    {
+      "page": 4,
+      "size": [
+        612.0,
+        792.0
+      ],
+      "images": 2,
+      "characters": 2815
+    },
+    {
+      "page": 5,
+      "size": [
+        612.0,
+        792.0
+      ],
+      "images": 1,
+      "characters": 3880
+    },
+    {
+      "page": 6,
+      "size": [
+        612.0,
+        792.0
+      ],
+      "images": 0,
+      "characters": 5579
+    },
+    {
+      "page": 7,
+      "size": [
+        612.0,
+        792.0
+      ],
+      "images": 0,
+      "characters": 2751
+    }
+  ],
+  "original_tokens": 5188,
+  "output_tokens": 5190,
+  "diffs": [
+    {
+      "action": "replace",
+      "before": "through",
+      "after": "by implementing",
+      "context": "storage platforms — Amazon S3 , Google Drive , HDFS — achieve scalability and reliability through three core mechanisms : splitting files into manageable chunks , distributing those chunks across independent"
+    },
+    {
+      "action": "replace",
+      "before": "execute",
+      "after": "are executed",
+      "context": ", then issues HTTP PUT requests to the assigned Docker nodes . All PUT requests execute in parallel via Promise . all ( ) . 5 . B - Tree Insertion"
+    }
+  ],
+  "original_numbers": {
+    "978": 7,
+    "1": 28,
+    "25": 8,
+    "31.00": 7,
+    "2025": 7,
+    "150": 7,
+    "256": 12,
+    "3": 19,
+    "2": 12,
+    "4": 9,
+    "5": 9,
+    "6": 6,
+    "7": 5,
+    "8": 6,
+    "9": 2,
+    "10": 4,
+    "3000": 1,
+    "5000": 1,
+    "27017": 1,
+    "4001": 4,
+    "4002": 2,
+    "4003": 4,
+    "0": 3,
+    "450": 4,
+    "048": 1,
+    "576": 1,
+    "000": 2,
+    "13": 2,
+    "22": 4,
+    "7.3": 1,
+    "100": 3,
+    "21": 1,
+    "250": 1,
+    "50": 1,
+    "2010": 2,
+    "2003": 1,
+    "29": 1,
+    "43": 1,
+    "1997": 1,
+    "654": 1,
+    "663": 1,
+    "2007": 1,
+    "205": 1,
+    "220": 1,
+    "44": 1,
+    "35": 1,
+    "40": 1,
+    "1987": 1,
+    "293": 1,
+    "1988": 1,
+    "369": 1,
+    "378": 1,
+    "2014": 2,
+    "2008": 1,
+    "1407.3561": 1,
+    "173": 1,
+    "189": 1,
+    "1972": 1
+  },
+  "output_numbers": {
+    "978": 7,
+    "1": 28,
+    "25": 8,
+    "31.00": 7,
+    "2025": 7,
+    "150": 7,
+    "256": 12,
+    "3": 19,
+    "2": 12,
+    "4": 9,
+    "5": 9,
+    "6": 6,
+    "7": 5,
+    "8": 6,
+    "9": 2,
+    "10": 4,
+    "3000": 1,
+    "5000": 1,
+    "27017": 1,
+    "4001": 4,
+    "4002": 2,
+    "4003": 4,
+    "0": 3,
+    "450": 4,
+    "048": 1,
+    "576": 1,
+    "000": 2,
+    "13": 2,
+    "22": 4,
+    "7.3": 1,
+    "100": 3,
+    "21": 1,
+    "250": 1,
+    "50": 1,
+    "2010": 2,
+    "2003": 1,
+    "29": 1,
+    "43": 1,
+    "1997": 1,
+    "654": 1,
+    "663": 1,
+    "2007": 1,
+    "205": 1,
+    "220": 1,
+    "44": 1,
+    "35": 1,
+    "40": 1,
+    "1987": 1,
+    "293": 1,
+    "1988": 1,
+    "369": 1,
+    "378": 1,
+    "2014": 2,
+    "2008": 1,
+    "1407.3561": 1,
+    "173": 1,
+    "189": 1,
+    "1972": 1
+  }
+}

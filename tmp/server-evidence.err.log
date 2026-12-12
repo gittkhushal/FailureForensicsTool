@@ -1,0 +1,336 @@
+INFO:     Started server process [12312]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+JSON parse attempt 1/2 failed: Unable to extract valid JSON from response. Response: {
+  "entities": [
+    {
+      "type": "person",
+      "context": "IAM role 'dev-deployer-role'"
+    },
+    {
+      "type": "person",
+      "context": "svc-billing-service"
+    },
+    {
+      "type": "...
+JSON parse attempt 2/2 failed: Unable to extract valid JSON from response. Response: {
+  "entities": [
+    {
+      "type": "person",
+      "context": "IAM role 'dev-deployer-role'"
+    },
+    {
+      "type": "organization",
+      "context": "AWS us-east-1 VPC Production Cluster"
+    }...
+Failed to parse JSON after 2 attempts. Last response: {
+  "entities": [
+    {
+      "type": "person",
+      "context": "IAM role 'dev-deployer-role'"
+    },
+    {
+      "type": "organization",
+      "context": "AWS us-east-1 VPC Production Cluster"
+    }...
+LLM extraction failed: Failed to parse JSON after 2 attempts. Last response: {
+  "entities": [
+    {
+      "type": "person",
+      "context": "IAM role 'dev-deployer-role'"
+    },
+    {
+      "type": "organization",
+      "context": "AWS us-east-1 VPC Production Cluster"
+    }..., using fallback
+JSON parse attempt 1/2 failed: Unable to extract valid JSON from response. Response: {
+  "entities": [
+    {
+      "type": "person",
+      "context": "AWS us-east-1 VPC Production Cluster"
+    },
+    {
+      "type": "organization",
+      "context": "AWS"
+    },
+    {
+      "type": "or...
+JSON parse attempt 2/2 failed: Unable to extract valid JSON from response. Response: {
+  "entities": [
+    {
+      "type": "person",
+      "context": "AWS us-east-1 VPC Production Cluster"
+    },
+    {
+      "type": "organization",
+      "context": "AWS"
+    },
+    {
+      "type": "or...
+Failed to parse JSON after 2 attempts. Last response: {
+  "entities": [
+    {
+      "type": "person",
+      "context": "AWS us-east-1 VPC Production Cluster"
+    },
+    {
+      "type": "organization",
+      "context": "AWS"
+    },
+    {
+      "type": "or...
+LLM extraction failed: Failed to parse JSON after 2 attempts. Last response: {
+  "entities": [
+    {
+      "type": "person",
+      "context": "AWS us-east-1 VPC Production Cluster"
+    },
+    {
+      "type": "organization",
+      "context": "AWS"
+    },
+    {
+      "type": "or..., using fallback
+JSON parse attempt 1/2 failed: Unable to extract valid JSON from response. Response: {
+  "entities": [
+    {
+      "type": "person",
+      "context": "Global Cloud Services (GCS)"
+    },
+    {
+      "type": "organization",
+      "context": "Global Cloud Services (GCS)"
+    },
+    {
+  ...
+JSON parse attempt 2/2 failed: Unable to extract valid JSON from response. Response: {
+  "entities": [
+    {
+      "type": "organization",
+      "context": "Global Cloud Services (GCS)"
+    },
+    {
+      "type": "organization",
+      "context": "Enterprise Tier customers"
+    },
+    ...
+Failed to parse JSON after 2 attempts. Last response: {
+  "entities": [
+    {
+      "type": "organization",
+      "context": "Global Cloud Services (GCS)"
+    },
+    {
+      "type": "organization",
+      "context": "Enterprise Tier customers"
+    },
+    ...
+LLM extraction failed: Failed to parse JSON after 2 attempts. Last response: {
+  "entities": [
+    {
+      "type": "organization",
+      "context": "Global Cloud Services (GCS)"
+    },
+    {
+      "type": "organization",
+      "context": "Enterprise Tier customers"
+    },
+    ..., using fallback
+JSON parse attempt 1/2 failed: Unable to extract valid JSON from response. Response: {
+  "entities": [
+    {
+      "type": "organization",
+      "context": "Global Cloud Services (GCS)"
+    },
+    {
+      "type": "organization",
+      "context": "Global Cloud Services (GCS)"
+    },
+  ...
+JSON parse attempt 2/2 failed: Unable to extract valid JSON from response. Response: {
+  "entities": [
+    {
+      "type": "organization",
+      "context": "Global Cloud Services (GCS)"
+    },
+    {
+      "type": "organization",
+      "context": "Global Cloud Services (GCS)"
+    },
+  ...
+Failed to parse JSON after 2 attempts. Last response: {
+  "entities": [
+    {
+      "type": "organization",
+      "context": "Global Cloud Services (GCS)"
+    },
+    {
+      "type": "organization",
+      "context": "Global Cloud Services (GCS)"
+    },
+  ...
+LLM extraction failed: Failed to parse JSON after 2 attempts. Last response: {
+  "entities": [
+    {
+      "type": "organization",
+      "context": "Global Cloud Services (GCS)"
+    },
+    {
+      "type": "organization",
+      "context": "Global Cloud Services (GCS)"
+    },
+  ..., using fallback
+JSON parse attempt 1/2 failed: Unable to extract valid JSON from response. Response: {
+  "entities": [
+    {
+      "type": "organization",
+      "context": "Global Cloud Services (GCS)"
+    },
+    {
+      "type": "organization",
+      "context": "Enterprise Tier customers"
+    },
+    ...
+JSON parse attempt 2/2 failed: Unable to extract valid JSON from response. Response: {
+  "entities": [
+    {
+      "type": "organization",
+      "context": "Global Cloud Services (GCS)"
+    },
+    {
+      "type": "organization",
+      "context": "Enterprise Tier customers"
+    },
+    ...
+Failed to parse JSON after 2 attempts. Last response: {
+  "entities": [
+    {
+      "type": "organization",
+      "context": "Global Cloud Services (GCS)"
+    },
+    {
+      "type": "organization",
+      "context": "Enterprise Tier customers"
+    },
+    ...
+LLM extraction failed: Failed to parse JSON after 2 attempts. Last response: {
+  "entities": [
+    {
+      "type": "organization",
+      "context": "Global Cloud Services (GCS)"
+    },
+    {
+      "type": "organization",
+      "context": "Enterprise Tier customers"
+    },
+    ..., using fallback
+JSON parse attempt 1/2 failed: Unable to extract valid JSON from response. Response: {
+  "entities": [
+    {
+      "type": "organization",
+      "context": "company"
+    },
+    {
+      "type": "person",
+      "context": "Q3 revenue"
+    },
+    {
+      "type": "organization",
+      "co...
+JSON parse attempt 1/2 failed: Unable to extract valid JSON from response. Response: {
+  "entities": [
+    {
+      "type": "person",
+      "context": "IAM role 'dev-deployer-role'"
+    },
+    {
+      "type": "place",
+      "context": "RDS postgres-cluster-01"
+    },
+    {
+      "type"...
+JSON parse attempt 2/2 failed: Unable to extract valid JSON from response. Response: {
+  "entities": [
+    {
+      "type": "person",
+      "context": "AWS us-east-1 VPC Production Cluster"
+    },
+    {
+      "type": "organization",
+      "context": "AWS"
+    },
+    {
+      "type": "or...
+Failed to parse JSON after 2 attempts. Last response: {
+  "entities": [
+    {
+      "type": "person",
+      "context": "AWS us-east-1 VPC Production Cluster"
+    },
+    {
+      "type": "organization",
+      "context": "AWS"
+    },
+    {
+      "type": "or...
+LLM extraction failed: Failed to parse JSON after 2 attempts. Last response: {
+  "entities": [
+    {
+      "type": "person",
+      "context": "AWS us-east-1 VPC Production Cluster"
+    },
+    {
+      "type": "organization",
+      "context": "AWS"
+    },
+    {
+      "type": "or..., using fallback
+JSON parse attempt 1/2 failed: Unable to extract valid JSON from response. Response: {
+  "entities": [
+    {
+      "type": "person",
+      "context": "AWS us-east-1 VPC Production Cluster"
+    },
+    {
+      "type": "organization",
+      "context": "AWS"
+    },
+    {
+      "type": "or...
+JSON parse attempt 2/2 failed: Unable to extract valid JSON from response. Response: {
+  "entities": [
+    {
+      "type": "person",
+      "context": "AWS us-east-1 VPC Production Cluster"
+    },
+    {
+      "type": "organization",
+      "context": "AWS"
+    },
+    {
+      "type": "or...
+Failed to parse JSON after 2 attempts. Last response: {
+  "entities": [
+    {
+      "type": "person",
+      "context": "AWS us-east-1 VPC Production Cluster"
+    },
+    {
+      "type": "organization",
+      "context": "AWS"
+    },
+    {
+      "type": "or...
+LLM extraction failed: Failed to parse JSON after 2 attempts. Last response: {
+  "entities": [
+    {
+      "type": "person",
+      "context": "AWS us-east-1 VPC Production Cluster"
+    },
+    {
+      "type": "organization",
+      "context": "AWS"
+    },
+    {
+      "type": "or..., using fallback

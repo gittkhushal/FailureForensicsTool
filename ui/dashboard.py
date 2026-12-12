@@ -133,7 +133,7 @@ def render():
         - Multi-step pipeline support (4-step demo)
         - LLM-as-Judge with multi-criteria scoring
         - Propagation Score (PS) metric calculation
-        - Root Cause Confidence (RCC) scoring
+        - Root Candidate Score (RCS) scoring
         - SQLite persistence & regression testing
         - 178 comprehensive unit tests
         """)

@@ -7,7 +7,7 @@ Provides:
 """
 
 import logging
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Mapping, Optional, Sequence
 import uuid
 from datetime import datetime
 
@@ -21,9 +21,12 @@ logger = logging.getLogger(__name__)
 class PropagationAnalyzer:
     """Analyzes how failures propagate through pipeline."""
     
-    def __init__(self):
+    def __init__(self, baseline_scores: Optional[Mapping[str, float]] = None,
+                 default_baseline: float = 0.8):
         """Initialize analyzer."""
         self.logger = logging.getLogger(f"{__name__}")
+        self.baseline_scores = dict(baseline_scores or {})
+        self.default_baseline = float(default_baseline)
     
     def analyze(self, failure: Failure, trace: Trace) -> PropagationAnalysis:
         """
@@ -49,34 +52,44 @@ class PropagationAnalyzer:
         
         source_index = source_span.step_index
         
-        # Analyze downstream spans
-        affected_spans = []
-        for span in trace.spans:
-            if span.step_index > source_index:
-                affected_spans.append(span.span_id)
-                
-                # Calculate propagation score
-                ps = self._calculate_propagation_score(
-                    source_span=source_span,
-                    target_span=span,
-                    trace=trace,
-                )
-                
-                if ps > 0.0:
-                    path = PropagationPath(
-                        source_span_id=source_span.span_id,
-                        target_span_id=span.span_id,
-                        propagation_score=ps,
-                        evidence={
-                            "source_score": source_span.judge_score or 0.0,
-                            "target_score": span.judge_score or 0.0,
-                            "distance": span.step_index - source_index,
-                        }
-                    )
-                    analysis.paths.append(path)
-        
-        analysis.affected_spans = affected_spans
-        analysis.overall_propagation_score = self._aggregate_propagation(analysis.paths)
+        downstream = [span for span in trace.spans if span.step_index > source_index]
+        analysis.affected_spans = [span.span_id for span in downstream]
+        analysis.overall_propagation_score = self._calculate_propagation_score(
+            source_span, downstream, trace
+        )
+
+        confidence = self._calculate_judge_confidence(downstream)
+        path_factor = self._path_factor(len(downstream))
+        total_degradation = sum(self._degradation(span) for span in downstream if span.judge_score is not None)
+        analysis.formula_components = {
+            "weighted_degradation": total_degradation,
+            "path_factor": path_factor,
+            "judge_confidence": confidence,
+            "uncapped_score": total_degradation * path_factor * confidence,
+            "formula": "PS = min(sum(w_i * D_i) * PF * C_J, 1)",
+            "default_baseline": self.default_baseline,
+        }
+        for span in downstream:
+            degradation = self._degradation(span)
+            if degradation <= 0.0 or span.judge_score is None:
+                continue
+            distance = span.step_index - source_index
+            path_score = min(1.0, degradation * confidence)
+            analysis.paths.append(PropagationPath(
+                source_span_id=source_span.span_id,
+                target_span_id=span.span_id,
+                propagation_score=path_score,
+                evidence={
+                    "baseline": self._baseline(span),
+                    "observed": span.judge_score,
+                    "degradation": degradation,
+                    "distance": distance,
+                    "path_factor": path_factor,
+                    "judge_confidence": confidence,
+                    "aggregate_score": analysis.overall_propagation_score,
+                    "formula": "min(sum(w_i D_i) * PF * C_J, 1)",
+                },
+            ))
         
         self.logger.info(
             f"Propagation analysis: {len(analysis.paths)} paths, "
@@ -87,8 +100,9 @@ class PropagationAnalyzer:
     def _calculate_propagation_score(
         self,
         source_span: Span,
-        target_span: Span,
+        target_span: Sequence[Span] | Span,
         trace: Trace,
+        baseline_scores: Optional[Mapping[str, float]] = None,
     ) -> float:
         """
         Calculate propagation score between spans.
@@ -101,29 +115,35 @@ class PropagationAnalyzer:
         Returns:
             Propagation score (0-1)
         """
-        source_score = source_span.judge_score if source_span.judge_score is not None else 0.5
-        target_score = target_span.judge_score if target_span.judge_score is not None else 0.5
-        
-        # Simple heuristic: how much did score drop
-        score_drop = max(0.0, source_score - target_score)
-        
-        # If both source and target explicitly failed below threshold (< 0.7),
-        # capture cascading degradation even when the root step scored lower than downstream
-        if (
-            score_drop == 0.0
-            and source_span.judge_score is not None
-            and target_span.judge_score is not None
-            and source_score < 0.7
-            and target_score < 0.7
-        ):
-            score_drop = (1.0 - target_score) * (1.0 - source_score)
-        
-        # Distance decay: closer = more influence
-        distance = target_span.step_index - source_span.step_index
-        distance_factor = 1.0 / (1.0 + distance * 0.1)
-        
-        ps = score_drop * distance_factor
-        return min(1.0, max(0.0, ps))
+        # Preserve the original public helper's single-target behavior while
+        # using the aggregate formula when a downstream sequence is supplied.
+        targets = [target_span] if isinstance(target_span, Span) else list(target_span)
+        if not targets or any(span.judge_score is None for span in targets):
+            return 0.0
+        baselines = dict(self.baseline_scores)
+        baselines.update(baseline_scores or {})
+        total_degradation = sum(max(0.0, baselines.get(span.step_name, self.default_baseline) - span.judge_score)
+                                for span in targets)
+        path_factor = self._path_factor(len(targets))
+        confidence = self._calculate_judge_confidence(targets)
+        return min(1.0, max(0.0, total_degradation * path_factor * confidence))
+
+    def _baseline(self, span: Span) -> float:
+        return float(self.baseline_scores.get(span.step_name, self.default_baseline))
+
+    def _degradation(self, span: Span) -> float:
+        if span.judge_score is None:
+            return 0.0
+        return max(0.0, self._baseline(span) - span.judge_score)
+
+    @staticmethod
+    def _path_factor(length: int) -> float:
+        return 1.0 + max(0, length - 1) * 0.1
+
+    @staticmethod
+    def _calculate_judge_confidence(spans: Sequence[Span]) -> float:
+        scored = [span.confidence for span in spans if span.judge_score is not None]
+        return sum(scored) / len(scored) if scored else 0.0
     
     def _aggregate_propagation(self, paths: List[PropagationPath]) -> float:
         """

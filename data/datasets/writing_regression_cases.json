@@ -1,0 +1,22 @@
+[
+  {"input":"Distributed file storage systems is an important part of computing.","expected":"Distributed file storage systems are an important part of computing."},
+  {"input":"They allows users to store files.","expected":"They allow users to store files."},
+  {"input":"Students often finds the workflow difficult.","expected":"Students often find the workflow difficult."},
+  {"input":"This project present a storage system.","expected":"This project presents a storage system."},
+  {"input":"The application divide files into chunks.","expected":"The application divides files into chunks."},
+  {"input":"A B-Tree maintain file metadata.","expected":"A B-Tree maintains file metadata."},
+  {"input":"Cloud applications depends on reliable storage.","expected":"Cloud applications depend on reliable storage."},
+  {"input":"Users expects their files to remain available.","expected":"Users expect their files to remain available."},
+  {"input":"Each layer have a separate responsibility.","expected":"Each layer has a separate responsibility."},
+  {"input":"The storage nodes runs on ports 4001, 4002, and 4003.","expected":"The storage nodes run on ports 4001, 4002, and 4003."},
+  {"input":"Network conditions can affects the result.","expected":"Network conditions can affect the result."},
+  {"input":"Verification should detects the difference.","expected":"Verification should detect the difference."},
+  {"input":"A lookup does not means recovery.","expected":"A lookup does not mean recovery."},
+  {"input":"These experiments has not yet been completed.","expected":"These experiments have not yet been completed."},
+  {"input":"The final report should uses consistent terminology.","expected":"The final report should use consistent terminology."},
+  {"input":"The same key should produces the same destination.","expected":"The same key should produce the same destination."},
+  {"input":"The system does not maintain replicated copies.","expected":"The system does not maintain replicated copies.","control":true},
+  {"input":"The measured times were 250 ms and 1,100 ms.","expected":"The measured times were 250 ms and 1,100 ms.","control":true},
+  {"input":"We used 150 virtual nodes, SHA-256, and O(log n) lookups [1].","expected":"We used 150 virtual nodes, SHA-256, and O(log n) lookups [1].","control":true},
+  {"input":"The same destination.","expected":"The same destination.","control":true}
+]

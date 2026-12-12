@@ -15,6 +15,7 @@ from src.models.trace_models import Trace, Span
 from src.models.failure_models import Failure, FailureType
 from src.models.evaluation_models import EvaluationCase, RegressionResult
 from src.storage.database import Database
+from src.storage.privacy import redact_for_storage
 
 
 logger = logging.getLogger(__name__)
@@ -37,8 +38,8 @@ class TraceRepository:
             # Save trace
             cursor.execute("""
                 INSERT OR REPLACE INTO traces
-                (trace_id, created_at, status, final_score, total_latency, pipeline_name)
-                VALUES (?, ?, ?, ?, ?, ?)
+                (trace_id, created_at, status, final_score, total_latency, pipeline_name, metadata)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
             """, (
                 trace.trace_id,
                 trace.created_at,
@@ -46,6 +47,7 @@ class TraceRepository:
                 trace.final_score,
                 trace.total_latency_ms,
                 trace.pipeline_name,
+                json.dumps(redact_for_storage(trace.metadata)),
             ))
             
             # Save spans
@@ -60,8 +62,8 @@ class TraceRepository:
                     span.trace_id,
                     span.step_name,
                     span.step_index,
-                    json.dumps(span.input_data) if span.input_data else None,
-                    json.dumps(span.output_data) if span.output_data else None,
+                    json.dumps(redact_for_storage(span.input_data)) if span.input_data else None,
+                    json.dumps(redact_for_storage(span.output_data)) if span.output_data else None,
                     span.prompt,
                     span.raw_response,
                     span.confidence,
@@ -95,14 +97,16 @@ class TraceRepository:
             
             trace = Trace(
                 trace_id=row["trace_id"],
+                created_at=row["created_at"],
                 pipeline_name=row["pipeline_name"],
                 final_score=row["final_score"],
                 total_latency_ms=row["total_latency"],
                 status=row["status"],
+                metadata=json.loads(row["metadata"]) if row["metadata"] else {},
             )
             
             # Get spans
-            cursor.execute("SELECT * FROM spans WHERE trace_id = ?", (trace_id,))
+            cursor.execute("SELECT * FROM spans WHERE trace_id = ? ORDER BY step_index", (trace_id,))
             for span_row in cursor.fetchall():
                 span = Span(
                     span_id=span_row["span_id"],
@@ -111,6 +115,8 @@ class TraceRepository:
                     step_index=span_row["step_index"],
                     input_data=json.loads(span_row["input_data"]) if span_row["input_data"] else None,
                     output_data=json.loads(span_row["output_data"]) if span_row["output_data"] else None,
+                    prompt=span_row["prompt"],
+                    raw_response=span_row["raw_response"],
                     confidence=span_row["confidence"],
                     judge_score=span_row["judge_score"],
                     latency_ms=span_row["latency"],

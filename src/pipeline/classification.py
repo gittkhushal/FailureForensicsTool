@@ -6,7 +6,7 @@ Uses LLM to classify document type, category, and other attributes.
 
 import logging
 import json
-from typing import Any, Dict
+from typing import Any, Dict, Optional
 
 from src.models import StepInput, StepOutput
 from src.pipeline.base import PipelineStep
@@ -20,13 +20,15 @@ logger = logging.getLogger(__name__)
 class ClassificationStep(PipelineStep):
     """Document classification step."""
     
-    def __init__(self):
+    def __init__(self, llm: Optional[Any] = None, prompt_prefix: str = "", generation_options: Optional[Dict[str, Any]] = None):
         """Initialize classification step."""
         super().__init__(
             name="classification",
             description="Document classification using LLM"
         )
-        self.llm = get_ollama_client()
+        self.llm = llm or get_ollama_client()
+        self.prompt_prefix = prompt_prefix
+        self.generation_options = generation_options or {}
     
     def execute(self, step_input: StepInput) -> StepOutput:
         """
@@ -39,8 +41,11 @@ class ClassificationStep(PipelineStep):
             Classification results
         """
         try:
-            # Get document content from input
+            # Keep the original source available for factual grounding while
+            # supplying extraction output as explicit upstream context.
             document = ""
+            source_document = step_input.metadata.get("source_document", "")
+            upstream_context = ""
             
             if isinstance(step_input.data, dict):
                 # Check for document first
@@ -52,6 +57,11 @@ class ClassificationStep(PipelineStep):
                     if assertions:
                         document = ". ".join(str(a) for a in assertions)
             
+            # Prefer the original document whenever Pipeline supplied it.
+            if source_document:
+                document = str(source_document)
+                upstream_context = f"Upstream extraction output:\n{str(step_input.data)[:2000]}"
+
             # If still empty, use string representation
             if not document:
                 document = str(step_input.data)[:1000]
@@ -63,36 +73,52 @@ class ClassificationStep(PipelineStep):
             prompt = format_prompt(
                 "classification",
                 document=document,
-                context="general document analysis"
+                context=(upstream_context or "general document analysis") + "\nUse only source-supported facts; do not infer unstated conclusions."
             )
+            if self.prompt_prefix:
+                prompt = f"{self.prompt_prefix}\n\n{prompt}"
             
             # Call LLM
             try:
-                result = self.llm.generate_json(prompt, temperature=0.3, max_attempts=2)
+                options = {"temperature": 0.3, "max_attempts": 2, **self.generation_options}
+                result = self.llm.generate_json(prompt, **options)
             except (OllamaGenerationError, OllamaJSONParseError) as e:
                 self.logger.warning(f"LLM classification failed: {e}, using fallback")
                 result = self._fallback_classification()
             
-            # Extract and structure
+            # Extract and structure safely
+            raw_conf = result.get("confidence", 0.7)
+            try:
+                conf = float(raw_conf)
+            except (TypeError, ValueError):
+                conf = 0.7
+            conf = max(0.0, min(1.0, conf))
+
+            raw_rel = result.get("relevance_score", 0.5)
+            try:
+                rel = float(raw_rel)
+            except (TypeError, ValueError):
+                rel = 0.5
+
             classification_result = {
                 "type": result.get("type", "document"),
                 "category": result.get("category", "general"),
                 "subcategories": result.get("subcategories", []),
                 "sentiment": result.get("sentiment", "neutral"),
-                "relevance_score": result.get("relevance_score", 0.5),
-                "confidence": result.get("confidence", 0.7),
+                "relevance_score": rel,
+                "confidence": conf,
             }
             
             output = StepOutput(
                 data=classification_result,
-                confidence=classification_result["confidence"],
-                metadata={"classification_method": "llm"}
+                confidence=conf,
+                metadata={"classification_method": "llm", "source_context_preserved": bool(source_document)}
             )
             
             self.logger.info(
                 f"Classification: {classification_result['type']} / "
                 f"{classification_result['category']}, "
-                f"confidence={classification_result['confidence']:.2f}"
+                f"confidence={conf:.2f}"
             )
             return output
             

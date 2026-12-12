@@ -1,0 +1,35 @@
+{
+  "short_set": {
+    "elapsed_seconds": 14.61,
+    "reference_checks": 20,
+    "reference_checks_passed": 20,
+    "clean_controls": 4,
+    "clean_controls_preserved": 4
+  },
+  "long_example": {
+    "source_characters": 13039,
+    "elapsed_seconds": 165.4,
+    "known_agreement_patterns_before": 27,
+    "known_agreement_patterns_after": 0,
+    "edits": 44,
+    "quality_status": "partial",
+    "quality": {
+      "parts": 10,
+      "parts_passed": 9,
+      "repair_attempts": 1,
+      "meaning": "No known issues is a bounded grammar check, not a guarantee of correctness."
+    },
+    "errors": [
+      {
+        "part": 2,
+        "error": "Writing reviewer cited text absent from the candidate"
+      }
+    ]
+  },
+  "focused_test_run": {
+    "date": "2026-12-01",
+    "passed": 63,
+    "warnings": 2
+  },
+  "latex_compiled": false
+}

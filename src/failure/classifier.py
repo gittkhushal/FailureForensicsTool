@@ -51,7 +51,8 @@ class FailureClassifier:
         latency_ms = span.latency_ms or 0.0
         
         # Collect judge issues if present
-        issues = evidence.get("issues", []) or evidence.get("critical_issues", [])
+        issues = (trace.metadata.get("judge_results", {}).get(span.span_id, {}).get("issues", [])
+                  or evidence.get("issues", []) or evidence.get("critical_issues", []))
         issues_text = " ".join(str(i) for i in issues).lower()
         all_signals = f"{error_text} {desc_text} {issues_text}"
         
@@ -105,8 +106,8 @@ class FailureClassifier:
             
         # 10. Step-name fallback heuristics (backward compatibility)
         elif "extract" in step_name:
-            detected_type = FailureType.EXTRACTION_HALLUCINATION
-            rationale = "Extraction step quality score below threshold"
+            detected_type = FailureType.UNKNOWN
+            rationale = "Low extraction score; insufficient evidence to identify the failure type"
         elif "classif" in step_name:
             detected_type = FailureType.MISCLASSIFICATION
             rationale = "Classification step quality score below threshold"

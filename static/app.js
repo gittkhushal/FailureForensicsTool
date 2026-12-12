@@ -1,1011 +1,489 @@
-/**
- * FailureForensics — v6.0 Dual-Mode Controller
- *
- * Mode 1: Assistant Mode (Clean Output)
- *   - Gemini-style Prompt Input -> Clean Verified Final Output.
- *   - Collapsible "Show background thinking" drawer.
- *   - 1-click comparison tab: "Final Verified Output" vs. "What Normal AI Said (Before Fix)".
- *
- * Mode 2: Developer Mode (Technical Forensics)
- *   - Dedicated technical demonstration workspace for teachers/evaluators:
- *     1. Mathematical Formulation & Algorithmic Proof (FailureDetector, PropagationAnalyzer PS, RootCauseEngine RCC, AdaptiveOptimizer Delta-Q)
- *     2. Interactive SVG Directed Acyclic Graph (DAG) & Domino Cascade
- *     3. Ground-Truth vs. Faulty Span Token Verification
- *     4. AdaptiveOptimizer Hyperparameter/Prompt Patch & Raw JSON Before/After Diff Table
- *     5. Raw Span Execution Telemetry (JSON payloads & latency)
- *     6. Aggregate Telemetry, Fault Injection Lab, and Batch Self-Healing Benchmark
- */
+(() => {
+  let proofreadingResult = null;
+  let uploadedDocument = null;
+  let busy = false;
+  const $ = (id) => document.getElementById(id);
+  const state = { presets: [], traceId: null, developerMode: localStorage.getItem("ff-developer-mode-v2") === "true" };
+  const pretty = (value) => JSON.stringify(value ?? {}, null, 2);
+  const score = (value) => typeof value === "number" ? value.toFixed(2) : "—";
+  const title = (value) => String(value || "None").replaceAll("_", " ");
+  const escape = (value) => String(value ?? "").replace(/[&<>'"]/g, char => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", "'":"&#39;", '"':"&quot;" })[char]);
 
-document.addEventListener("DOMContentLoaded", () => {
-    const state = {
-        appMode: "gemini", // 'gemini' | 'dev'
-        thinkingOpen: false,
-        outputView: "clean", // 'clean' | 'broken'
-        activeTab: "workbench", // Default tab in Developer Mode is the Technical Forensics Workbench
-        allTraces: [],
-        traceFilter: "all",
-        activeTraceId: null,
-        currentTraceDetail: null,
-        currentPropagationData: null,
-        presets: [],
-        scenarios: [],
-        selectedChipIndex: 0,
-    };
+  async function request(url, options) {
+    const response = await fetch(url, options);
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.detail || "Request failed");
+    return data;
+  }
 
-    // =========================================================================
-    // UTILITIES & FORMATTERS
-    // =========================================================================
-    function showToast(message) {
-        const toast = document.getElementById("toast-notification");
-        if (!toast) return;
-        toast.textContent = message;
-        toast.classList.add("show");
-        setTimeout(() => toast.classList.remove("show"), 3000);
+  function setMessage(message, error = false) {
+    const el = $("run-message");
+    el.textContent = message;
+    el.classList.toggle("error", error);
+  }
+
+  function currentTask() {
+    return state.developerMode ? $("analysis-mode").value : "pipeline";
+  }
+
+  function updateDownloadOptions() {
+    const requested = $("pdf-output-yes").checked && !!proofreadingResult;
+    const isWord = proofreadingResult?.source_format === "docx";
+    $("download-proofread").classList.toggle("hidden", !requested || (isWord && !proofreadingResult.pdf_available));
+    $("download-docx").classList.toggle("hidden", !requested || !isWord);
+  }
+
+  function correctedContent(data) {
+    if (data.preview_blocks) {
+      return data.preview_blocks.map(block => block.type === "table"
+        ? `<div class="preview-table-wrap"><table class="preview-table"><tbody>${block.rows.map(row => `<tr>${row.map(cell => `<td>${escape(cell)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`
+        : `<p class="corrected-paragraph">${escape(block.text)}</p>`).join("");
     }
+    return `<div class="corrected-text">${escape(data.corrected_text)}</div>`;
+  }
 
-    function escapeHtml(str) {
-        if (str === null || str === undefined) return "";
-        return String(str)
-            .replace(/&/g, "&amp;")
-            .replace(/</g, "&lt;")
-            .replace(/>/g, "&gt;")
-            .replace(/"/g, "&quot;");
+  function describeEdits(data) {
+    // The API uses Unicode character offsets in the original editable prose.
+    const chars = Array.from(data.corrected_text || "");
+    let shift = 0;
+    return data.edits.map((edit, i) => {
+      const replacementLength = Array.from(edit.replacement).length;
+      const start = edit.start + shift;
+      const end = start + replacementLength;
+      let prefix = "", suffix = "";
+      if (Number.isInteger(start) && chars.slice(start, end).join("") === edit.replacement) {
+        const previousEnd = i ? data.edits[i - 1].end + shift : 0;
+        const nextStart = data.edits[i + 1]?.start;
+        const rightLimit = Number.isInteger(nextStart) ? end + nextStart - edit.end : chars.length;
+        prefix = chars.slice(Math.max(previousEnd, start - 36), start).join("").split("\n").pop();
+        suffix = chars.slice(end, Math.min(end + 36, rightLimit)).join("").split("\n")[0];
+        if (start > 36 && prefix.length === 36) prefix = "…" + prefix.replace(/^\S*\s/, "");
+        if (chars.length - end > 36 && suffix.length === 36) suffix = suffix.replace(/\s\S*$/, "") + "…";
+      }
+      shift += replacementLength - Array.from(edit.original).length;
+      return `${i + 1}. Before: ${prefix}${edit.original}${suffix}\n   After: ${prefix}${edit.replacement}${suffix}`;
+    }).join("\n\n");
+  }
+
+  function invalidateResult() {
+    proofreadingResult = null;
+    updateDownloadOptions();
+    $("result").classList.add("hidden");
+    $("empty-state").classList.remove("hidden");
+  }
+
+  function setBusy(value, label) {
+    busy = value;
+    ["run-button", "input-text", "document-file", "upload-pdf", "upload-word", "use-text-only", "preset-select", "analysis-mode", "writing-provider", "normalize-formatting", "pdf-output-no", "pdf-output-yes", "developer-toggle", "inject-fault", "fault-step"].forEach(id => $(id).disabled = value);
+    $("run-button").textContent = value ? (label || "Improving…") : (currentTask() === "proofread" ? "Improve writing" : "Run analysis");
+  }
+
+  async function loadStatus() {
+    try {
+      const data = await request("/api/status");
+      if (data.writing_gemini && !data.writing_gemini.configured) {
+        $("gemini-option").textContent = "Gemini (API key required)";
+      }
+      $("runtime-status").textContent = data.server_online
+        ? `Local model ready · ${data.active_model}`
+        : "Local model offline · run: ollama serve";
+      $("runtime-status").classList.toggle("offline", !data.server_online);
+    } catch (_) {
+      $("runtime-status").textContent = "Status unavailable";
+      $("runtime-status").classList.add("offline");
     }
+  }
 
-    function formatScore(val) {
-        if (val === null || val === undefined || isNaN(val)) return "—";
-        return Number(val).toFixed(2);
+  const writingSamples = [
+    { title: "Student email", input_text: "Dear Professor,\n\nThis report present our findings. We needs your feedback before Friday. The final report should uses the same terminology throughout.\n\nThank you,\nThe project team" },
+    { title: "Research abstract", input_text: "We tested a file storage system on 3 nodes. Each node have a local cache. The results shows that the cache reduces repeated reads. These experiments has a fixed timeout of 250 ms." },
+    { title: "Service update", input_text: "Release notes\n\nThe service provides a new dashboard. Users expects their saved views to remain available. The application now supports uploads..\n\nNext steps\nThe team will monitor requests for 48 hours." }
+  ];
+  const forensicFallbackSamples = [
+    { title: "Clinical triage · fault demo", input_text: "PATIENT TRIAGE REPORT\nPatient has a mild tension headache after dehydration. Family history includes cardiac disease. Patient denies chest pressure, palpitations, shortness of breath, fever, and visual changes." },
+    { title: "Financial filing · discrepancy", input_text: "Q3 revenue increased 18.4% year over year to $842.5 million. The company reported a GAAP net loss of $42.8 million because of a one-time $68.0 million restructuring charge." },
+    { title: "Security incident · privilege escalation", input_text: "CloudTrail recorded benign port-22 scanner noise and a separate AssumeRole event from dev-deployer-role. The role attempted to read a restricted S3 bucket. No confirmed data exfiltration was recorded." }
+  ];
+  function activePresets() {
+    if (currentTask() === "proofread") return writingSamples;
+    return state.presets.length ? state.presets : forensicFallbackSamples;
+  }
+  function renderPresets() {
+    $("preset-select").innerHTML = '<option value="">Choose a sample</option>' + activePresets().map((preset, index) =>
+      `<option value="${index}">${escape(preset.title)}</option>`).join("");
+  }
+  async function loadPresets() {
+    const data = await request("/api/presets");
+    state.presets = data.presets || [];
+    if (currentTask() !== "proofread") renderPresets();
+  }
+
+  function renderSteps(trace) {
+    $("steps").innerHTML = (trace.spans || []).map((span, index) => `
+      <article class="step ${span.judge_score != null && span.judge_score < 0.7 ? "step-failed" : ""}">
+        <span class="step-number">${index + 1}</span>
+        <div><strong>${escape(title(span.step_name))}</strong><small>${escape(span.status || "unknown")} · score ${score(span.judge_score)} · ${Math.round(span.latency_ms || 0)} ms</small></div>
+        <pre>${escape(pretty(span.output_data))}</pre>
+      </article>`).join("") || "No span telemetry was returned.";
+  }
+
+  function renderRecommendations(items) {
+    const el = $("recommendations");
+    if (!items?.length) return el.classList.add("hidden");
+    el.classList.remove("hidden");
+    el.innerHTML = `<div class="card-title">Suggested repair</div>${items.map(item =>
+      `<p><strong>${title(item.target_step)}</strong> — ${item.rationale || item.prompt_guideline_prefix}</p>`).join("")}`;
+  }
+
+  function clientAnswer(data, digest) {
+    const healing = data.healing_verification;
+    const document = data.final_document;
+    if (["verified", "review", "partial"].includes(document?.status)) {
+      return { heading: document.title, body: document.notice || "", sections: document.sections || [], verifiedCount: document.verified_claim_count || 0 };
     }
-
-    function formatPercent(val) {
-        if (val === null || val === undefined || isNaN(val)) return "—";
-        return `${Math.round(Number(val) * 100)}%`;
+    if (digest.has_failures) {
+      const repair = healing?.accepted
+        ? ` The verified repair improved the score from ${score(healing.baseline_score)} to ${score(healing.adapted_score)}.`
+        : " The proposed repair was not accepted because it did not safely improve the baseline.";
+      return { heading: `Suspected root cause at ${title(digest.root_cause_step)}`,
+        body: `${digest.verdict_summary || "A semantic failure was detected in the pipeline."}${repair}` };
     }
+    return { heading: "Analysis complete", body: "The quality checks did not flag a pipeline failure. Read the source-backed findings and inspect the stages below. The score does not measure incident severity." };
+  }
 
-    function formatJson(obj) {
-        if (obj === null || obj === undefined) return "—";
-        if (typeof obj === "string") return obj;
-        try {
-            return JSON.stringify(obj, null, 2);
-        } catch {
-            return String(obj);
+  function renderResult(data) {
+    $("download-proofread").classList.add("hidden");
+    $("download-docx").classList.add("hidden");
+    proofreadingResult = null;
+    const trace = data.trace || {};
+    const digest = data.forensics || {};
+    state.traceId = trace.trace_id;
+    $("empty-state").classList.add("hidden");
+    $("result").classList.remove("hidden");
+    const answer = clientAnswer(data, digest);
+    if (data.simulation?.injected_step) {
+      const injected = title(data.simulation.injected_step);
+      const predicted = title(digest.root_cause_step || data.root_cause?.root_step_name);
+      answer.body = `Test fault injected at ${injected}. The diagnosis selected ${predicted}. ${predicted === injected ? "It found the injected stage." : "It did not identify the injected stage correctly."} ${answer.body || ""}`;
+    }
+    const sections = answer.sections?.map(section => `<section class="document-section"><h3>${escape(section.heading)}</h3><ul>${section.items.map(item => `<li>${escape(item)}</li>`).join("")}</ul></section>`).join("") || "";
+    const resultLabel = data.simulation?.injected_step ? "SIMULATED FAILURE REVIEW" : digest.has_failures ? "FORENSIC DIAGNOSIS" : (answer.sections ? "SOURCE-BACKED BRIEF" : "PIPELINE CHECK COMPLETE");
+    $("client-answer").innerHTML = `<p class="eyebrow">${resultLabel}</p><h2>${escape(answer.heading)}</h2>${answer.body ? `<p>${escape(answer.body)}</p>` : ""}${sections}${answer.verifiedCount ? `<p class="verification-count">Built from ${answer.verifiedCount} source-supported finding${answer.verifiedCount === 1 ? "" : "s"}.</p>` : ""}`;
+    if (data.final_document?.status === "partial") {
+      $("client-answer").querySelector(".eyebrow").textContent = "PARTIAL DOCUMENT ANALYSIS";
+    }
+    if (data.final_document?.status === "review") {
+      $("client-answer").querySelector(".eyebrow").textContent = "REVIEW REPORT";
+    }
+    const note = $("correction-note");
+    if (digest.has_failures || data.healing_verification || data.final_document) {
+      note.classList.remove("hidden");
+      $("correction-text").textContent = trace.pipeline_name?.startsWith("proofreading_")
+        ? "This history shows recorded language checks and retained draft text. Scientific correctness was not assessed."
+        : data.final_document?.provenance === "original_source"
+        ? "The proposed repair did not pass every stage check. The original document is shown above, including its original timestamps. Inspect the failed stages in Developer tools."
+        : data.final_document
+        ? `This document uses findings matched against the original source.${digest.has_failures ? " Review the diagnostic findings; source matching does not prove that every issue is resolved." : ""}`
+        : digest.has_failures
+        ? `We detected an issue in the ${title(digest.root_cause_step)} stage and checked whether a safer repair improved the answer. ${data.healing_verification?.accepted ? "The improved result is shown above." : "No unverified repair was shown as a final answer."}`
+        : "The answer was checked against the original document before being shown.";
+    } else note.classList.add("hidden");
+    const verdictTitle = digest.has_failures ? (digest.verdict_title || "Suspected pipeline issue") : "No pipeline issue flagged";
+    const verdictSummary = digest.has_failures ? (digest.verdict_summary || "Review the flagged stage and source evidence.") : "The stage scores measure the quality of this run. They do not measure the seriousness of the source document or prove every statement correct.";
+    $("verdict").innerHTML = `<p class="eyebrow">${digest.has_failures ? "DIAGNOSIS" : "QUALITY CHECK"}</p><h2>${escape(verdictTitle)}</h2><p>${escape(verdictSummary)}</p>`;
+    $("pipeline-score").textContent = score(trace.final_score);
+    $("root-cause").textContent = digest.has_failures
+      ? title(digest.root_cause_step || data.root_cause?.root_step_name)
+      : "No stage flagged";
+    $("propagation-score").textContent = digest.has_failures
+      ? (digest.affected_steps_count ? score(digest.overall_propagation_score) : "No downstream stage")
+      : "Not applicable";
+    $("output-json").textContent = pretty(trace.output_data);
+    const audits = trace.metadata?.source_audits || {};
+    const judges = trace.metadata?.judge_results || {};
+    const disputed = (trace.spans || []).flatMap(span => (audits[span.span_id]?.unsupported || [])
+      .filter(item => ["attribution_conflict", "status_conflict", "period_conflict", "numeric_conflict", "negation_conflict", "escalation_conflict", "financial_direction_conflict"].some(key => item[key]))
+      .map(item => ({ step: span.step_name, claim: item.claim, source: item.source_quote,
+        reason: Object.entries({ attribution_conflict: "Wrong person or family attribution", status_conflict: "Outcome conflicts with source", period_conflict: "Comparison period is unsupported", numeric_conflict: "Number is absent from source", negation_conflict: "Negation conflicts with source", escalation_conflict: "Severe claim is absent from source", financial_direction_conflict: "Financial trend contradicts the source" })
+          .filter(([key]) => item[key]).map(([, label]) => label).join(", ") })));
+    const judgeIssues = (trace.spans || []).flatMap(span => (judges[span.span_id]?.issues || [])
+      .map(issue => ({ step: span.step_name, issue })));
+    $("failure-evidence-panel").classList.toggle("hidden", !disputed.length && !judgeIssues.length);
+    $("failure-evidence-list").innerHTML = disputed.slice(0, 12).map(item =>
+      `<div class="document-section"><strong>${escape(title(item.step))} — ${escape(item.reason)}</strong><p>Generated claim: ${escape(item.claim)}</p><p>Closest source passage: ${escape(item.source || "No matching passage")}</p></div>`
+    ).join("") + judgeIssues.slice(0, 8).map(item =>
+      `<p><strong>${escape(title(item.step))} judge note:</strong> ${escape(item.issue)}</p>`
+    ).join("");
+    const citations = data.final_document?.citations || [];
+    $("evidence-panel").classList.toggle("hidden", citations.length === 0);
+    $("evidence-list").innerHTML = citations.slice(0, 15).map(item =>
+      `<div class="document-section"><strong>Result</strong><p>${escape(item.claim)}</p><strong>Source</strong><p>${escape(item.source_quote || "No matching source passage")}</p></div>`
+    ).join("");
+    $("trace-json").textContent = pretty({ trace, failures: data.failures, propagation: data.propagation, chunk_results: data.chunk_results });
+    renderSteps(trace);
+    renderRecommendations(data.recommendations || digest.recommendations);
+    const healing = data.healing_verification;
+    const healingEl = $("healing");
+    if (healing) {
+      healingEl.classList.remove("hidden");
+      healingEl.textContent = healing.accepted
+        ? `Adapted run accepted: ${score(healing.baseline_score)} → ${score(healing.adapted_score)}`
+        : `Adapted run not applied: ${healing.reason || "it did not improve the baseline."}`;
+    } else healingEl.classList.add("hidden");
+  }
+
+  async function run() {
+    if (busy) return;
+    const input = $("input-text").value.trim();
+    if (!input) return setMessage("Paste a document or choose a sample scenario.", true);
+    setBusy(true);
+    setMessage("Running pipeline and semantic evaluation…");
+    try {
+      $("download-proofread").classList.add("hidden");
+      $("download-docx").classList.add("hidden");
+      proofreadingResult = null;
+      if (input.length > 250000) {
+        throw new Error("The document limit is 250,000 characters. Split the document into smaller files.");
+      }
+      if (currentTask() === "proofread") {
+        const provider = $("writing-provider").value || "ollama";
+        const isWord = uploadedDocument?.file.name.toLowerCase().endsWith(".docx");
+        if (isWord && input !== uploadedDocument.text.trim()) {
+          throw new Error("The text preview was edited after upload. Re-upload the DOCX to apply corrections to its original formatting, or clear the file selection to proofread the pasted text.");
         }
-    }
-
-    function formatCleanKeyValues(outputData) {
-        if (!outputData) return "—";
-        if (typeof outputData === "string") return escapeHtml(outputData);
-        if (typeof outputData !== "object") return escapeHtml(String(outputData));
-
-        const items = [];
-        for (const [k, v] of Object.entries(outputData)) {
-            if (k === "raw_text" || k === "normalized_text" || k === "cleaned_text") continue;
-            if (k === "grounding_verified") continue;
-
-            const label = k.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
-            if (Array.isArray(v)) {
-                items.push(`<div><strong>${escapeHtml(label)}:</strong> ${v.map(x => escapeHtml(String(x))).join(", ")}</div>`);
-            } else if (typeof v === "number" && k.includes("confidence")) {
-                items.push(`<div><strong>${escapeHtml(label)}:</strong> ${Math.round(v * 100)}%</div>`);
-            } else if (typeof v === "object" && v !== null) {
-                items.push(`<div><strong>${escapeHtml(label)}:</strong> ${escapeHtml(JSON.stringify(v))}</div>`);
-            } else {
-                items.push(`<div><strong>${escapeHtml(label)}:</strong> ${escapeHtml(String(v))}</div>`);
-            }
+        setMessage(isWord ? "Proofreading your Word document while preserving its layout. This can take several minutes." : "Proofreading extracted text. The PDF uses a new layout; upload DOCX to preserve figures, tables, and columns.");
+        const data = isWord ? await request(`/api/documents/proofread-docx?normalize_formatting=${$("normalize-formatting").checked}&provider=${provider}`, {
+          method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: uploadedDocument.file,
+        }) : await request("/api/documents/proofread", {
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: input, provider }),
+        });
+        proofreadingResult = data;
+        $("empty-state").classList.add("hidden");
+        $("result").classList.remove("hidden");
+        const reviewNeeded = data.status !== "completed";
+        const qualitySummary = data.quality ? `Writing checks passed for ${data.quality.parts_passed} of ${data.quality.parts} ${data.quality.parts === 1 ? "part" : "parts"}.` : "";
+        const editsSummary = data.edits.length === 0 ? "No language edits applied." : `${data.edits.length} language ${data.edits.length === 1 ? "edit" : "edits"} applied.`;
+        $("client-answer").innerHTML = `<p class="eyebrow">${reviewNeeded ? "REVIEW NEEDED" : "WRITING CHECKS COMPLETE"}</p><h2>${reviewNeeded ? "Your draft needs further review" : "Your corrected result"}</h2><p>${escape(data.notice)}</p><p>${editsSummary} ${escape(qualitySummary)}</p>${reviewNeeded ? `<p class="hint error">See the items below that still need review.</p>` : ""}${isWord ? `<p>${data.formatting_changes.length} paragraphs cleaned using existing template styles. ${data.protected_paragraphs} complex or reference paragraphs retained unchanged.</p><p class="hint">Text and table preview below. Figures, equation layout, and original page formatting are retained in the Word/PDF downloads.</p>` : ""}<div class="document-section">${correctedContent(data)}</div>`;
+        updateDownloadOptions();
+        $("download-proofread").textContent = isWord ? "Download corrected PDF" : "Download typeset PDF draft";
+        $("correction-note").classList.remove("hidden");
+        $("correction-note").open = data.edits.length > 0 || reviewNeeded;
+        $("correction-text").textContent = describeEdits(data) || "No corrections applied.";
+        const skipped = new Set((data.rejected_edits || []).filter(edit => edit.requires_review).map(edit =>
+          `Skipped: "${edit.original}" to "${edit.replacement}" (could change meaning).`));
+        if (skipped.size) $("correction-text").textContent += "\n\n" + [...skipped].join("\n");
+        if (data.remaining_issues?.length) {
+          $("correction-text").textContent += "\n\nItems to review:\n" + data.remaining_issues.map(issue =>
+            `Part ${issue.part || "?"}: ${issue.original || ""} - ${issue.reason || "Needs review"}`).join("\n");
         }
-        return items.join("") || escapeHtml(JSON.stringify(outputData));
-    }
-
-    function extractFinalSummaryText(outputData) {
-        if (!outputData) return "Analysis complete.";
-        if (typeof outputData === "string") return outputData;
-        for (const key of ["clinical_summary", "executive_summary", "incident_summary", "summary", "final_summary", "report"]) {
-            if (outputData[key]) return String(outputData[key]);
-        }
-        const firstStr = Object.values(outputData).find(v => typeof v === "string" && v.length > 20);
-        return firstStr || JSON.stringify(outputData);
-    }
-
-    // =========================================================================
-    // MODE SWITCHER: ASSISTANT MODE vs. DEVELOPER MODE
-    // =========================================================================
-    window.setAppMode = function(mode) {
-        state.appMode = mode;
-
-        const geminiShell = document.getElementById("gemini-clean-shell");
-        const devShell = document.getElementById("developer-workspace-shell");
-        const btnGemini = document.getElementById("btn-mode-gemini");
-        const btnDev = document.getElementById("btn-mode-dev");
-
-        if (mode === "gemini") {
-            if (geminiShell) geminiShell.style.display = "flex";
-            if (devShell) devShell.style.display = "none";
-            if (btnGemini) btnGemini.classList.add("active");
-            if (btnDev) btnDev.classList.remove("active");
+        const technical = { ...data, docx_base64: data.docx_base64 ? "[Word download artifact omitted from trace display]" : undefined };
+        $("trace-json").textContent = pretty(technical);
+        $("verdict").textContent = `Traced writing pipeline: ${data.status}. ${qualitySummary}`;
+        renderSteps({ spans: (data.chunk_results || []).flatMap(part => part.trace?.spans || []) });
+        $("output-json").textContent = pretty({ status: data.status, remaining_issues: data.remaining_issues, rejected_edits: data.rejected_edits });
+        $("recommendations").classList.add("hidden");
+        $("healing").classList.add("hidden");
+        $("pipeline-score").textContent = score(data.trace?.final_score);
+        const diagnoses = (data.chunk_results || []).filter(part => part.root_cause);
+        $("root-cause").textContent = diagnoses.length ? diagnoses[0].root_cause.root_step_name : "None";
+        const propagationScores = (data.chunk_results || []).map(part => part.propagation?.overall_propagation_score).filter(value => typeof value === "number");
+        $("propagation-score").textContent = propagationScores.length ? score(propagationScores.reduce((a, b) => a + b, 0) / propagationScores.length) : "—";
+        loadTraces();
+        if (reviewNeeded) {
+          const geminiError = provider === "gemini" && data.errors.find(item => item.error?.includes("Gemini"))?.error;
+          setMessage(geminiError || "A draft is available below, but the writing checks need further review. See the remaining issues before using it.", true);
+        } else if (!$("pdf-output-yes").checked) {
+          setMessage("Your corrected text is ready below. You can enable the PDF option later without running again.");
         } else {
-            if (geminiShell) geminiShell.style.display = "none";
-            if (devShell) devShell.style.display = "flex";
-            if (btnGemini) btnGemini.classList.remove("active");
-            if (btnDev) btnDev.classList.add("active");
-
-            // Ensure the Developer Workbench trace dropdown is populated and synced with the active trace
-            populateDeveloperTraceDropdown(state.activeTraceId);
-            if (state.currentTraceDetail) {
-                renderWorkbench(state.currentTraceDetail, state.currentPropagationData || {});
-            }
-            loadOverviewWorkspace();
+          setMessage(isWord && !data.pdf_available ? "Word file ready. PDF export needs Microsoft Word installed on the server; use Save as PDF in Word." : "Your corrected result is ready. Review it below, then use the download button.");
         }
-        window.scrollTo({ top: 0, behavior: "smooth" });
-    };
-
-    window.toggleThinkingDrawer = function() {
-        state.thinkingOpen = !state.thinkingOpen;
-        const acc = document.getElementById("thinking-accordion");
-        const btn = document.getElementById("btn-thinking-trigger");
-        const label = document.getElementById("thinking-toggle-label");
-
-        if (acc) acc.classList.toggle("open", state.thinkingOpen);
-        if (btn) btn.setAttribute("aria-expanded", String(state.thinkingOpen));
-        if (label) {
-            label.textContent = state.thinkingOpen ? "Hide background thinking" : "Show background thinking";
-        }
-    };
-
-    window.setOutputComparisonView = function(view) {
-        state.outputView = view;
-        const tabClean = document.getElementById("tab-output-clean");
-        const tabBroken = document.getElementById("tab-output-broken");
-        const bodyClean = document.getElementById("gemini-answer-clean");
-        const bodyBroken = document.getElementById("gemini-answer-broken");
-
-        if (view === "clean") {
-            if (tabClean) tabClean.classList.add("active");
-            if (tabBroken) tabBroken.classList.remove("active");
-            if (bodyClean) bodyClean.style.display = "block";
-            if (bodyBroken) bodyBroken.style.display = "none";
-        } else {
-            if (tabClean) tabClean.classList.remove("active");
-            if (tabBroken) tabBroken.classList.add("active");
-            if (bodyClean) bodyClean.style.display = "none";
-            if (bodyBroken) bodyBroken.style.display = "block";
-        }
-    };
-
-    // =========================================================================
-    // ASSISTANT MODE INITIALIZATION & RENDERING
-    // =========================================================================
-    async function initApp() {
-        try {
-            const res = await fetch("/api/traces?limit=50");
-            const traces = await res.json();
-            state.allTraces = traces;
-
-            const clinical = traces.find(t => t.pipeline_name.includes("clinical") && (t.failure_count > 0 || t.status === "failed"));
-            const financial = traces.find(t => t.pipeline_name.includes("financial") && (t.failure_count > 0 || t.status === "failed"));
-            const security = traces.find(t => t.pipeline_name.includes("security") && (t.failure_count > 0 || t.status === "failed"));
-            const fallback = traces.find(t => t.failure_count > 0 || t.status === "failed") || traces[0];
-
-            state.scenarios = [
-                {
-                    label: "Hospital Triage Note",
-                    pipelineName: "clinical_triage_pipeline",
-                    traceId: clinical ? clinical.trace_id : fallback?.trace_id,
-                },
-                {
-                    label: "Quarterly Earnings Report",
-                    pipelineName: "financial_earnings_analysis",
-                    traceId: financial ? financial.trace_id : fallback?.trace_id,
-                },
-                {
-                    label: "Cloud Security Log",
-                    pipelineName: "security_incident_triage",
-                    traceId: security ? security.trace_id : fallback?.trace_id,
-                },
-            ];
-
-            renderScenarioChips();
-            populateDeveloperTraceDropdown(state.scenarios[0]?.traceId);
-            if (state.scenarios[0]?.traceId) {
-                await loadTraceEverywhere(state.scenarios[0].traceId);
-            }
-        } catch (err) {
-            console.error("Failed to initialize app:", err);
-        }
-    }
-
-    function renderScenarioChips() {
-        const list = document.getElementById("gemini-scenario-chips");
-        if (!list) return;
-        list.innerHTML = state.scenarios.map((s, idx) => `
-            <button class="scenario-chip ${idx === state.selectedChipIndex ? 'active' : ''}" onclick="selectScenarioChip(${idx})">
-                ${escapeHtml(s.label)}
-            </button>
-        `).join("");
-    }
-
-    window.selectScenarioChip = async function(idx) {
-        state.selectedChipIndex = idx;
-        renderScenarioChips();
-        const sc = state.scenarios[idx];
-        if (sc && sc.traceId) {
-            window.setOutputComparisonView("clean");
-            await loadTraceEverywhere(sc.traceId);
-        }
-    };
-
-    window.runGeminiLivePrompt = async function() {
-        const promptEl = document.getElementById("gemini-prompt-input");
-        const faultEl = document.getElementById("gemini-inject-fault");
-        const btn = document.getElementById("btn-gemini-run");
-        const btnLabel = document.getElementById("btn-gemini-run-label");
-        const summaryTextEl = document.getElementById("thinking-summary-text");
-
-        const inputText = promptEl ? promptEl.value.trim() : "";
-        if (!inputText) {
-            showToast("Please enter a prompt first.");
-            return;
-        }
-
-        try {
-            if (btn) btn.disabled = true;
-            if (btnLabel) btnLabel.textContent = "Thinking & Verifying...";
-            if (summaryTextEl) {
-                summaryTextEl.textContent = "Running 4-step pipeline in background & checking for hallucinations...";
-            }
-
-            const activeScenario = state.scenarios[state.selectedChipIndex];
-            const res = await fetch("/api/pipeline/run", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    pipeline_name: activeScenario ? activeScenario.pipelineName : "live_prompt_pipeline",
-                    input_text: inputText,
-                    inject_fault: faultEl ? faultEl.checked : true,
-                    fault_step: "extraction",
-                    fault_type: "hallucination",
-                    auto_heal: true,
-                }),
-            });
-
-            const data = await res.json();
-            if (data.trace && data.trace.trace_id) {
-                window.setOutputComparisonView("clean");
-                await loadTraceEverywhere(data.trace.trace_id);
-                showToast("Output verified & ready");
-            }
-        } catch (err) {
-            console.error("Live prompt execution error:", err);
-            showToast("Error running live prompt");
-        } finally {
-            if (btn) btn.disabled = false;
-            if (btnLabel) btnLabel.textContent = "Run & Verify Output";
-        }
-    };
-
-    async function loadTraceEverywhere(traceId) {
-        state.activeTraceId = traceId;
-        const [detailRes, propRes] = await Promise.all([
-            fetch(`/api/traces/${traceId}`),
-            fetch(`/api/propagation/${traceId}`),
-        ]);
-        const detailData = await detailRes.json();
-        const propData = await propRes.json();
-
-        state.currentTraceDetail = detailData;
-        state.currentPropagationData = propData;
-
-        const wbSelect = document.getElementById("wb-trace-select");
-        if (wbSelect && wbSelect.value !== traceId) {
-            wbSelect.value = traceId;
-        }
-
-        renderGeminiResponseCard(detailData, propData);
-        renderWorkbench(detailData, propData);
-    }
-
-    function renderGeminiResponseCard(detailData, propData) {
-        const trace = detailData.trace;
-        const forensics = detailData.forensics || propData.forensics || {};
-        const gte = forensics.ground_truth_evidence || {};
-        const domino = forensics.domino_chain || [];
-        const rem = forensics.remediation || {};
-        const recs = forensics.recommendations || [];
-        const diffs = rem.step_diffs || [];
-        const hasFailures = forensics.has_failures ?? true;
-
-        const promptInput = document.getElementById("gemini-prompt-input");
-        if (promptInput && gte.source_text) {
-            promptInput.value = gte.source_text;
-        }
-
-        const summaryTextEl = document.getElementById("thinking-summary-text");
-        const rootStepName = forensics.root_cause_step || "extraction";
-        if (summaryTextEl) {
-            if (hasFailures) {
-                summaryTextEl.innerHTML = `<strong>Self-Healed in Background</strong> — Caught 1 mistake in Step 2 (<code>${escapeHtml(rootStepName)}</code>) &amp; auto-corrected before answering`;
-            } else {
-                summaryTextEl.innerHTML = `<strong>Verified in Background</strong> — All 4 pipeline steps passed fact-checking cleanly`;
-            }
-        }
-
-        const stepsRowEl = document.getElementById("thinking-steps-row");
-        if (stepsRowEl) {
-            stepsRowEl.innerHTML = diffs.map((d, i) => {
-                const wasFailed = d.before_score < 0.7;
-                const statusLine = wasFailed
-                    ? `<span class="text-danger">${formatPercent(d.before_score)}</span> &rarr; <span class="text-success">${formatPercent(d.after_score)} Fixed</span>`
-                    : `<span class="text-success">${formatPercent(d.after_score)} Passed</span>`;
-                return `
-                    <div class="tstep-pill ${wasFailed ? 'tstep-fixed' : ''}">
-                        <div class="tstep-name">${i + 1}. ${escapeHtml(d.step_name)}</div>
-                        <div class="tstep-sub">${statusLine}</div>
-                    </div>
-                `;
-            }).join("");
-        }
-
-        const whatCaughtEl = document.getElementById("thinking-what-caught");
-        const falsePillsEl = document.getElementById("thinking-false-pills");
-        const howFixedEl = document.getElementById("thinking-how-fixed");
-        const metricsBarEl = document.getElementById("thinking-metrics-bar");
-
-        if (whatCaughtEl) {
-            whatCaughtEl.textContent = hasFailures
-                ? `Step '${rootStepName}' dropped to ${formatPercent(domino.find(x => x.role === "ROOT_CAUSE")?.judge_score || 0.32)} quality because it invented claims not present in your prompt:`
-                : "No hallucinations or ungrounded claims detected.";
-        }
-        if (falsePillsEl) {
-            const uClaims = gte.ungrounded_claims || [];
-            falsePillsEl.innerHTML = uClaims.map(c =>
-                `<span class="claim-pill pill-ungrounded">&#10007; ${escapeHtml(c)}</span>`
-            ).join("");
-        }
-        if (howFixedEl) {
-            const rec = recs[0];
-            howFixedEl.innerHTML = rec
-                ? `Lowered <strong>${escapeHtml(rec.target_step)}</strong> creativity (<code>Temperature 0.7 &rarr; ${Number(rec.suggested_temperature ?? 0).toFixed(1)}</code>) and injected rule: <em>"${escapeHtml(rec.prompt_guideline_prefix)}"</em>`
-                : "Applied strict source-grounding verification and deterministic temperature (0.0).";
-        }
-        if (metricsBarEl) {
-            const bScore = rem.baseline_score ?? trace.final_score ?? 0.41;
-            const aScore = rem.healed_score ?? 0.94;
-            metricsBarEl.innerHTML = `
-                <span>Root Cause: <strong>Step 2 (${escapeHtml(rootStepName)})</strong></span>
-                <span>Confidence (RCC): <strong>${formatPercent(forensics.root_cause_confidence || 0.88)}</strong></span>
-                <span>Propagation Score (PS): <strong>${formatScore(forensics.overall_propagation_score || 0.33)}</strong></span>
-                <span>Recovery: <strong>${formatPercent(bScore)} &rarr; ${formatPercent(aScore)}</strong></span>
-            `;
-        }
-
-        const cleanPill = document.getElementById("clean-score-pill");
-        const brokenPill = document.getElementById("broken-score-pill");
-        const bScore = rem.baseline_score ?? trace.final_score ?? 0.41;
-        const aScore = rem.healed_score ?? 0.94;
-        if (cleanPill) cleanPill.textContent = `${formatPercent(aScore)} Verified`;
-        if (brokenPill) brokenPill.textContent = `${formatPercent(bScore)} Hallucinated`;
-
-        const cleanBody = document.getElementById("gemini-answer-clean");
-        const extractDiff = diffs[1] || diffs[0] || {};
-        const classifDiff = diffs[2] || diffs[0] || {};
-        const summaryDiff = diffs[3] || diffs[diffs.length - 1] || {};
-
-        if (cleanBody) {
-            const finalSummaryText = extractFinalSummaryText(summaryDiff.after_output);
-            cleanBody.innerHTML = `
-                <div class="clean-output-summary">
-                    ${escapeHtml(finalSummaryText)}
-                </div>
-                <div class="clean-output-grid">
-                    <div class="clean-detail-card">
-                        <div class="clean-detail-label">Verified Facts Extracted from Prompt</div>
-                        <div class="clean-detail-content">
-                            ${formatCleanKeyValues(extractDiff.after_output)}
-                        </div>
-                    </div>
-                    <div class="clean-detail-card">
-                        <div class="clean-detail-label">Final Classification &amp; Priority</div>
-                        <div class="clean-detail-content">
-                            ${formatCleanKeyValues(classifDiff.after_output)}
-                        </div>
-                    </div>
-                </div>
-            `;
-        }
-
-        const brokenBody = document.getElementById("gemini-answer-broken");
-        if (brokenBody) {
-            const brokenSummaryText = extractFinalSummaryText(summaryDiff.before_output);
-            brokenBody.innerHTML = `
-                <div class="broken-warning-banner">
-                    <strong>Without FailureForensics:</strong> Because Step 2 (Extraction) invented false facts, the downstream steps blindly trusted it and produced this wrong final output:
-                </div>
-                <div class="clean-output-summary text-danger">
-                    ${escapeHtml(brokenSummaryText)}
-                </div>
-                <div class="clean-output-grid">
-                    <div class="clean-detail-card">
-                        <div class="clean-detail-label text-danger">Faulty Extraction (Step 2 — ${formatPercent(extractDiff.before_score)})</div>
-                        <div class="clean-detail-content">
-                            ${formatCleanKeyValues(extractDiff.before_output)}
-                        </div>
-                    </div>
-                    <div class="clean-detail-card">
-                        <div class="clean-detail-label text-amber">Corrupted Classification (Step 3 — ${formatPercent(classifDiff.before_score)})</div>
-                        <div class="clean-detail-content">
-                            ${formatCleanKeyValues(classifDiff.before_output)}
-                        </div>
-                    </div>
-                </div>
-            `;
-        }
-    }
-
-    // =========================================================================
-    // DEVELOPER MODE (DEDICATED TECHNICAL FORENSICS & MATH)
-    // =========================================================================
-    window.switchTab = function(tabId) {
-        state.activeTab = tabId;
-        document.querySelectorAll(".nav-tab").forEach(tab => {
-            tab.classList.toggle("active", tab.getAttribute("data-tab") === tabId);
+        return;
+      }
+      if (currentTask() === "paper") {
+        const data = await request("/api/documents/review-paper", {
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: input }),
         });
-        document.querySelectorAll(".tab-content").forEach(section => {
-            section.classList.toggle("active", section.id === `tab-${tabId}`);
-        });
-
-        if (tabId === "workbench") {
-            populateDeveloperTraceDropdown(state.activeTraceId);
-            if (state.currentTraceDetail) {
-                renderWorkbench(state.currentTraceDetail, state.currentPropagationData || {});
-            }
-        } else if (tabId === "overview") {
-            loadOverviewWorkspace();
-        } else if (tabId === "pipeline") {
-            fetchPresets();
-        } else if (tabId === "regression") {
-            loadRegressionWorkspace();
-        }
-    };
-
-    document.querySelectorAll(".nav-tab").forEach(tab => {
-        tab.addEventListener("click", () => window.switchTab(tab.getAttribute("data-tab")));
-    });
-
-    function populateDeveloperTraceDropdown(selectedId) {
-        const wbTraceSelect = document.getElementById("wb-trace-select");
-        if (!wbTraceSelect || !state.allTraces.length) return;
-
-        wbTraceSelect.innerHTML = state.allTraces.map(t => {
-            const shortId = t.trace_id ? t.trace_id.slice(0, 10) : "trace";
-            const tag = (t.failure_count > 0 || t.status === "failed")
-                ? `[FAILED • ${t.failure_count || 1} fault(s)]`
-                : `[HEALTHY]`;
-            return `<option value="${t.trace_id}">${shortId}... — ${t.pipeline_name} ${tag}</option>`;
-        }).join("");
-
-        if (selectedId && state.allTraces.some(t => t.trace_id === selectedId)) {
-            wbTraceSelect.value = selectedId;
-        }
+        renderResult(data);
+        $("client-answer").querySelector(".eyebrow").textContent = "RESEARCH PAPER PREFLIGHT";
+        $("correction-note").classList.add("hidden");
+        setMessage("Paper review complete. See the review scope for checks covered.");
+        return;
+      }
+      const longDocument = input.length > 4000;
+      if (longDocument) setMessage("Analyzing the full document in parts. Each part runs extraction, evaluation, and repair; this can take several minutes.");
+      const data = await request(longDocument ? "/api/pipeline/run-document" : "/api/pipeline/run", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          input_text: input,
+          inject_fault: state.developerMode && $("inject-fault").checked,
+          fault_step: $("fault-step").value,
+          auto_evaluate: true,
+          auto_heal: true,
+          auto_structure: true,
+        }),
+      });
+      renderResult(data);
+      setMessage(data.forensics?.has_failures ? "Forensics complete. The failed step and downstream effect are shown above." : "Pipeline analysis complete.");
+      $("inject-fault").checked = false;
+      $("fault-step").hidden = true;
+      loadTraces();
+    } catch (error) {
+      setMessage(error.message, true);
+    } finally {
+      setBusy(false);
     }
+  }
 
-    const wbTraceSelect = document.getElementById("wb-trace-select");
-    if (wbTraceSelect) {
-        wbTraceSelect.addEventListener("change", () => {
-            if (wbTraceSelect.value) loadTraceEverywhere(wbTraceSelect.value);
-        });
+  async function loadTrace(id) {
+    try {
+      const data = await request(`/api/traces/${id}`);
+      renderResult(data);
+      window.scrollTo({ top: $("result").offsetTop - 24, behavior: "smooth" });
+    } catch (error) { setMessage(error.message, true); }
+  }
+
+  async function loadTraces() {
+    try {
+      const traces = await request("/api/traces?limit=12");
+      const items = Array.isArray(traces) ? traces : traces.traces || [];
+      $("trace-list").innerHTML = items.map(trace => `<button data-trace="${trace.trace_id}">
+        <strong>${trace.pipeline_name || "pipeline"}</strong><span>${score(trace.final_score)} · ${trace.trace_id.slice(0, 8)}</span></button>`).join("") || "No saved traces yet.";
+      document.querySelectorAll("[data-trace]").forEach(button => button.onclick = () => loadTrace(button.dataset.trace));
+    } catch (_) { $("trace-list").textContent = "Trace history is unavailable."; }
+  }
+
+  async function benchmark() {
+    const button = $("benchmark-button");
+    button.disabled = true;
+    $("benchmark-result").textContent = "Running benchmark…";
+    try {
+      const data = await request("/api/benchmark/self-heal", { method: "POST" });
+      $("benchmark-result").textContent = data.adaptation_accepted
+        ? `Accepted · score gain ${score(data.score_gain)} · ${data.cases_fixed} case(s) fixed`
+        : `No patch accepted · ${data.rollback_reason || "no measurable improvement"}`;
+    } catch (error) { $("benchmark-result").textContent = error.message; }
+    finally { button.disabled = false; }
+  }
+
+  function setDeveloperMode(enabled) {
+    state.developerMode = enabled;
+    renderPresets();
+    document.body.classList.toggle("developer-mode", enabled);
+    localStorage.setItem("ff-developer-mode-v2", String(enabled));
+    $("developer-toggle").textContent = enabled ? "Client view" : "Developer tools";
+    updateFormattingOptions();
+    setBusy(false);
+    setMessage(enabled ? "Developer tools are visible. Choose a pipeline task or inspect the forensic trace." : "Choose a scenario or paste input, then run the pipeline.");
+  }
+
+  $("preset-select").addEventListener("change", (event) => {
+    if (event.target.value === "") return;
+    const preset = activePresets()[Number(event.target.value)];
+    if (preset) {
+      $("input-text").value = preset.input_text;
+      uploadedDocument = null;
+      $("document-file").value = "";
+      invalidateResult();
+      updateFormattingOptions();
+      $("inject-fault").checked = false;
+      $("fault-step").hidden = true;
     }
-
-    function renderWorkbench(detailData, propData) {
-        const trace = detailData.trace;
-        if (!trace) return;
-        const failures = detailData.failures || [];
-        const forensics = detailData.forensics || propData.forensics || {};
-        const hasFailures = forensics.has_failures ?? (failures.length > 0);
-        const rem = forensics.remediation || {};
-        const gte = forensics.ground_truth_evidence || {};
-        const domino = forensics.domino_chain || [];
-
-        // 1. Telemetry Ribbon
-        const setEl = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-        setEl("wb-trace-id", trace.trace_id.slice(0, 12) + "...");
-        setEl("wb-pipeline-name", trace.pipeline_name);
-
-        const elStatus = document.getElementById("wb-status");
-        if (elStatus) {
-            elStatus.innerHTML = `<span class="status-badge ${hasFailures ? 'badge-status-failed' : 'badge-status-success'}">${hasFailures ? 'FAILED' : 'HEALTHY'}</span>`;
-        }
-
-        const rootStep = forensics.root_cause_step || "extraction";
-        const rccVal = forensics.root_cause_confidence ?? 0.88;
-        const psVal = forensics.overall_propagation_score ?? propData.overall_propagation_score ?? 0.33;
-        const bScore = rem.baseline_score ?? trace.final_score ?? 0.41;
-        const aScore = rem.healed_score ?? 0.94;
-        const deltaScore = round2(aScore - bScore);
-
-        setEl("wb-root-step", hasFailures ? `Step: ${rootStep}` : "None (Clean)");
-        setEl("wb-rcc-val", hasFailures ? `${Math.round(rccVal * 100)}%` : "100%");
-        setEl("wb-ps-val", formatScore(psVal));
-
-        const elScoreComp = document.getElementById("wb-score-comparison");
-        if (elScoreComp) {
-            elScoreComp.innerHTML = hasFailures
-                ? `<span class="text-danger">${formatScore(bScore)}</span> &rarr; <span class="text-success">${formatScore(aScore)} (+${formatScore(deltaScore)})</span>`
-                : formatScore(trace.final_score);
-        }
-
-        // 2. Technical Section 1: Live Mathematical Formulas
-        const rootDomino = domino.find(d => d.role === "ROOT_CAUSE") || domino[1] || domino[0];
-        const affectedCount = domino.filter(d => d.role === "PROPAGATED" || d.role === "CORRUPTED_OUTCOME").length;
-        const rootScore = rootDomino?.judge_score ?? 0.32;
-
-        setEl("tmath-val-detector", hasFailures
-            ? `Step '${rootStep}': ${formatScore(rootScore)} < 0.70 -> FAULT`
-            : `All spans >= 0.70 -> NOMINAL`);
-        setEl("tmath-val-ps", `Overall PS = ${formatScore(psVal)} (${affectedCount} downstream spans)`);
-        setEl("tmath-val-rcc", hasFailures
-            ? `RCC = ${Math.round(rccVal * 100)}% (Isolated: ${rootStep})`
-            : `RCC = 100% (No Fault)`);
-        setEl("tmath-val-delta", `${formatScore(bScore)} -> ${formatScore(aScore)} (Delta Q = +${formatScore(deltaScore)})`);
-
-        // 3. Technical Section 2: Causal Propagation SVG DAG & Domino List
-        renderPropagationDagSvg(domino);
-        renderDominoStoryboard(domino);
-
-        // 4. Technical Section 3: Ground Truth vs. Faulty Span Payload
-        setEl("wb-verdict-title", forensics.verdict_title || "Source Ground-Truth vs. Faulty Span Payload Verification");
-        setEl("wb-verdict-summary", forensics.verdict_summary || "");
-        const vBadge = document.getElementById("wb-verdict-badge");
-        if (vBadge) {
-            vBadge.className = `status-badge ${hasFailures ? 'badge-status-failed' : 'badge-status-success'}`;
-            vBadge.textContent = hasFailures ? "ROOT CAUSE ISOLATED" : "VERIFIED CLEAN";
-        }
-        setEl("wb-source-text", gte.source_text || "—");
-        setEl("wb-fault-step-tag", `STEP '${(gte.failing_step || rootStep).toUpperCase()}' PAYLOAD`);
-        setEl("wb-fault-score-meta", `Judge Score: ${formatScore(rootScore)}`);
-        setEl("wb-fault-output", formatJson(gte.faulty_output));
-
-        const verifiedPillsEl = document.getElementById("wb-verified-pills");
-        if (verifiedPillsEl) {
-            verifiedPillsEl.innerHTML = (gte.verified_claims || []).map(c =>
-                `<span class="claim-pill pill-verified">&#10003; ${escapeHtml(c)}</span>`
-            ).join("");
-        }
-        const ungroundedPillsEl = document.getElementById("wb-ungrounded-pills");
-        if (ungroundedPillsEl) {
-            ungroundedPillsEl.innerHTML = (gte.ungrounded_claims || []).map(c =>
-                `<span class="claim-pill pill-ungrounded">&#10007; ${escapeHtml(c)}</span>`
-            ).join("");
-        }
-
-        // 5. Technical Section 4: AdaptiveOptimizer Patch & Raw JSON Before/After Diff Table
-        renderRemediationDiffSection(forensics, bScore, aScore, deltaScore);
-
-        // 6. Technical Section 5: Raw Span Execution Telemetry Accordion
-        renderRawSpansAccordion(trace.spans || []);
-    }
-
-    function round2(n) {
-        return Math.round((Number(n) || 0) * 100) / 100;
-    }
-
-    function renderPropagationDagSvg(dominoChain) {
-        const container = document.getElementById("wb-dag-container");
-        if (!container) return;
-        if (!dominoChain || dominoChain.length === 0) {
-            container.innerHTML = `<div class="empty-hint">No spans available</div>`;
-            return;
-        }
-
-        const nodeW = 148, nodeH = 74, gapX = 52, padX = 20, padY = 42;
-        const totalW = padX * 2 + dominoChain.length * nodeW + (dominoChain.length - 1) * gapX;
-        const totalH = 165;
-
-        const roleStyles = {
-            ROOT_CAUSE: { fill: "rgba(239, 68, 68, 0.16)", stroke: "#ef4444", badge: "ROOT CAUSE", text: "#fca5a5" },
-            PROPAGATED: { fill: "rgba(245, 158, 11, 0.15)", stroke: "#f59e0b", badge: "PROPAGATED", text: "#fcd34d" },
-            CORRUPTED_OUTCOME: { fill: "rgba(168, 85, 247, 0.16)", stroke: "#a855f7", badge: "CORRUPTED FINAL", text: "#d8b4fe" },
-            HEALTHY: { fill: "rgba(16, 185, 129, 0.12)", stroke: "#10b981", badge: "HEALTHY PASS", text: "#6ee7b7" },
-        };
-
-        let edgesSvg = "", nodesSvg = "";
-        dominoChain.forEach((step, idx) => {
-            const x = padX + idx * (nodeW + gapX);
-            const y = padY;
-            const st = roleStyles[step.role] || roleStyles.HEALTHY;
-            const scoreStr = formatScore(step.judge_score ?? 1.0);
-            const latStr = step.latency_ms ? `${Math.round(step.latency_ms)}ms` : "";
-
-            if (idx < dominoChain.length - 1) {
-                const nextStep = dominoChain[idx + 1];
-                const x1 = x + nodeW, y1 = y + nodeH / 2, x2 = x + nodeW + gapX, y2 = y1;
-                const isCausal = step.role !== "HEALTHY" && nextStep.role !== "HEALTHY";
-                const edgeColor = isCausal ? "#ef4444" : "#334155";
-                const psLabel = isCausal && nextStep.propagation_score ? `PS:${formatScore(nextStep.propagation_score)}` : "";
-                edgesSvg += `
-                    <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${edgeColor}" stroke-width="${isCausal ? 2.5 : 1.5}" />
-                    ${psLabel ? `<text x="${(x1 + x2) / 2}" y="${y1 - 8}" text-anchor="middle" fill="#fca5a5" font-size="9.5" font-family="JetBrains Mono, monospace">${psLabel}</text>` : ""}
-                `;
-            }
-
-            nodesSvg += `
-                <g transform="translate(${x}, ${y})">
-                    <rect width="${nodeW}" height="${nodeH}" rx="7" fill="${st.fill}" stroke="${st.stroke}" stroke-width="1.8"/>
-                    <text x="10" y="18" fill="${st.text}" font-size="9" font-family="JetBrains Mono, monospace" font-weight="700">${st.badge}</text>
-                    <text x="10" y="38" fill="#f1f5f9" font-size="13" font-family="Inter, sans-serif" font-weight="700">${escapeHtml(step.step_name)}</text>
-                    <text x="10" y="56" fill="#94a3b8" font-size="10.5" font-family="JetBrains Mono, monospace">Score: ${scoreStr} ${latStr ? '· ' + latStr : ''}</text>
-                </g>
-            `;
-        });
-
-        container.innerHTML = `<svg viewBox="0 0 ${totalW} ${totalH}" width="100%" height="165">${edgesSvg}${nodesSvg}</svg>`;
-    }
-
-    function renderDominoStoryboard(dominoChain) {
-        const listEl = document.getElementById("wb-domino-list");
-        if (!listEl) return;
-        listEl.innerHTML = dominoChain.map((d, i) => `
-            <div class="domino-card role-${escapeHtml(d.role)}">
-                <div class="domino-head">
-                    <span>Span ${i + 1}: ${escapeHtml(d.step_name)} (${escapeHtml(d.role_label)})</span>
-                    <span class="font-mono">Score: ${formatScore(d.judge_score)} | PS: ${formatScore(d.propagation_score)}</span>
-                </div>
-                <div class="domino-what">${escapeHtml(d.what_happened)}</div>
-                <div class="domino-causal">${escapeHtml(d.causal_link)}</div>
-            </div>
-        `).join("");
-    }
-
-    function renderRemediationDiffSection(forensics, bScore, aScore, deltaScore) {
-        const rem = forensics.remediation || {};
-        const recs = forensics.recommendations || [];
-        const deltaPill = document.getElementById("wb-remediation-delta-pill");
-        const changesBox = document.getElementById("wb-changes-applied-box");
-        const diffWrapper = document.getElementById("wb-diff-table-wrapper");
-
-        if (deltaPill) {
-            deltaPill.textContent = `Score: ${formatScore(bScore)} -> ${formatScore(aScore)} (+${formatScore(deltaScore)})`;
-        }
-        if (changesBox) {
-            changesBox.innerHTML = recs.map(r => `
-                <div class="patch-item">
-                    <div class="patch-meta">
-                        <span class="status-badge badge-status-failed">Target Span: ${escapeHtml(r.target_step)}</span>
-                        <span class="status-badge badge-status-success">Hyperparameter: temperature 0.7 &rarr; ${Number(r.suggested_temperature ?? 0).toFixed(1)}</span>
-                    </div>
-                    <div class="patch-prompt">Injected System Prompt Prefix: "${escapeHtml(r.prompt_guideline_prefix)}"</div>
-                </div>
-            `).join("") || `<div class="empty-hint">No remediation patch required.</div>`;
-        }
-        if (diffWrapper) {
-            const diffs = rem.step_diffs || [];
-            diffWrapper.innerHTML = `
-                <table class="diff-table">
-                    <thead>
-                        <tr>
-                            <th>Pipeline Span</th>
-                            <th>Before Remediation (Raw JSON &amp; Judge Score)</th>
-                            <th>After Remediation (Raw JSON &amp; Judge Score)</th>
-                            <th>Technical Mechanism</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        ${diffs.map(d => `
-                            <tr>
-                                <td>
-                                    <strong>Stage ${d.step_index + 1}: ${escapeHtml(d.step_name)}</strong>
-                                    <div style="margin-top:6px;"><span class="status-badge ${d.change_type === 'DIRECT_FIX' ? 'badge-status-failed' : 'badge-status-success'}">${escapeHtml(d.change_badge || d.change_type)}</span></div>
-                                </td>
-                                <td class="diff-cell-before">
-                                    <span class="font-mono text-danger">Judge Score: ${formatScore(d.before_score)}</span>
-                                    <pre class="diff-pre">${escapeHtml(formatJson(d.before_output))}</pre>
-                                </td>
-                                <td class="diff-cell-after">
-                                    <span class="font-mono text-success">Judge Score: ${formatScore(d.after_score)} (+${formatScore(d.score_delta)})</span>
-                                    <pre class="diff-pre">${escapeHtml(formatJson(d.after_output))}</pre>
-                                </td>
-                                <td>${escapeHtml(d.change_explanation)}</td>
-                            </tr>
-                        `).join("")}
-                    </tbody>
-                </table>
-            `;
-        }
-    }
-
-    function renderRawSpansAccordion(spans) {
-        const container = document.getElementById("wb-raw-spans");
-        if (!container) return;
-        container.innerHTML = spans.map((s, idx) => `
-            <div class="span-acc-item" id="span-acc-${idx}">
-                <button class="span-acc-header" onclick="document.getElementById('span-acc-${idx}').classList.toggle('open')">
-                    <span><strong>Span ${idx + 1}: ${escapeHtml(s.step_name)}</strong> (ID: <code>${escapeHtml((s.span_id || "").slice(0, 8))}</code>)</span>
-                    <span class="font-mono">Score: ${formatScore(s.judge_score)} | Latency: ${Math.round(s.latency_ms || 0)} ms &blacktriangledown;</span>
-                </button>
-                <div class="span-acc-body">
-                    <div>
-                        <div class="claims-label">Raw Input Dictionary (JSON)</div>
-                        <pre class="diff-pre">${escapeHtml(formatJson(s.input_data))}</pre>
-                    </div>
-                    <div>
-                        <div class="claims-label">Raw Output Dictionary (JSON)</div>
-                        <pre class="diff-pre">${escapeHtml(formatJson(s.output_data))}</pre>
-                    </div>
-                </div>
-            </div>
-        `).join("");
-    }
-
-    const btnWbHeal = document.getElementById("btn-wb-heal");
-    if (btnWbHeal) {
-        btnWbHeal.addEventListener("click", async () => {
-            if (!state.activeTraceId) return;
-            try {
-                btnWbHeal.disabled = true;
-                btnWbHeal.textContent = "Applying Optimizer Patch...";
-                const res = await fetch(`/api/traces/${state.activeTraceId}/heal`, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({}),
-                });
-                const data = await res.json();
-                if (state.currentTraceDetail && data.forensics) {
-                    state.currentTraceDetail.forensics = data.forensics;
-                    renderGeminiResponseCard(state.currentTraceDetail, state.currentPropagationData || {});
-                    renderWorkbench(state.currentTraceDetail, state.currentPropagationData || {});
-                }
-                showToast("AdaptiveOptimizer patch verified!");
-            } catch (e) {
-                console.error(e);
-            } finally {
-                btnWbHeal.disabled = false;
-                btnWbHeal.textContent = "Re-Run Optimizer Patch";
-            }
-        });
-    }
-
-    // =========================================================================
-    // DEVELOPER TELEMETRY, FAULT INJECTION LAB & BENCHMARK
-    // =========================================================================
-    async function fetchSystemStatus() {
-        try {
-            const res = await fetch("/api/status");
-            const data = await res.json();
-            const gpuText = document.getElementById("gpu-text");
-            const modelText = document.getElementById("active-model-text");
-            if (data.server_online) {
-                if (gpuText) gpuText.textContent = "RTX 4050 • Active";
-                if (modelText) modelText.textContent = data.active_model || "qwen2.5:1.5b";
-            }
-        } catch (e) {
-            console.warn("Status check warning:", e);
-        }
-    }
-
-    async function loadOverviewWorkspace() {
-        try {
-            const [statsRes, analyticsRes, tracesRes] = await Promise.all([
-                fetch("/api/dashboard/stats"),
-                fetch("/api/analytics"),
-                fetch("/api/traces?limit=100"),
-            ]);
-            const stats = await statsRes.json();
-            const analytics = await analyticsRes.json();
-            state.allTraces = await tracesRes.json();
-
-            const setEl = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-            setEl("kpi-total-traces", stats.total_traces ?? 0);
-            setEl("kpi-total-failures", stats.total_failures ?? 0);
-            setEl("kpi-avg-judge", formatScore(stats.avg_judge_score));
-            setEl("kpi-traces-analyzed", stats.traces_analyzed ?? 0);
-
-            if (analytics.score_stats) {
-                setEl("score-stat-min", formatScore(analytics.score_stats.min));
-                setEl("score-stat-avg", formatScore(analytics.score_stats.avg));
-                setEl("score-stat-max", formatScore(analytics.score_stats.max));
-                setEl("dist-evaluated-count", `${analytics.score_stats.total_evaluated || 0} spans`);
-                renderBarList("chart-score-buckets", analytics.score_stats.buckets || {}, "#3b82f6");
-            }
-            renderBarList("chart-failure-types", analytics.failure_types || {}, "#ef4444");
-            renderBarList("chart-severities", analytics.severities || {}, "#f59e0b");
-            renderOverviewTracesTable();
-        } catch (err) {
-            console.error("Overview error:", err);
-        }
-    }
-
-    function renderBarList(containerId, dataMap, colorHex) {
-        const container = document.getElementById(containerId);
-        if (!container) return;
-        const entries = Object.entries(dataMap);
-        const maxVal = Math.max(...entries.map(([, v]) => Number(v) || 0), 1);
-        container.innerHTML = entries.map(([label, count]) => {
-            const pct = Math.round(((Number(count) || 0) / maxVal) * 100);
-            return `
-                <div class="bar-row">
-                    <span>${escapeHtml(label)}</span>
-                    <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${colorHex};"></div></div>
-                    <span class="font-mono">${count}</span>
-                </div>
-            `;
-        }).join("");
-    }
-
-    function renderOverviewTracesTable() {
-        const tbody = document.getElementById("overview-traces-tbody");
-        if (!tbody) return;
-        const filtered = state.allTraces.filter(t => {
-            const isFailed = t.status === "failed" || (t.failure_count && t.failure_count > 0);
-            if (state.traceFilter === "failed") return isFailed;
-            if (state.traceFilter === "success") return !isFailed;
-            return true;
-        });
-        tbody.innerHTML = filtered.map(t => {
-            const isFailed = t.status === "failed" || (t.failure_count && t.failure_count > 0);
-            return `
-                <tr>
-                    <td class="font-mono">${escapeHtml((t.trace_id || "").slice(0, 12))}...</td>
-                    <td><strong>${escapeHtml(t.pipeline_name)}</strong></td>
-                    <td><span class="status-badge ${isFailed ? 'badge-status-failed' : 'badge-status-success'}">${isFailed ? 'FAILED' : 'HEALTHY'}</span></td>
-                    <td class="font-mono">${formatScore(t.final_score)}</td>
-                    <td class="font-mono">${t.span_count ?? 4}</td>
-                    <td class="font-mono">${t.failure_count ?? 0}</td>
-                    <td class="font-mono">${t.total_latency_ms ? Math.round(t.total_latency_ms) + " ms" : "—"}</td>
-                    <td class="text-right">
-                        <button class="btn btn-secondary btn-sm" onclick="openTraceInWorkbench('${escapeHtml(t.trace_id)}')">Inspect in Technical Workbench &rarr;</button>
-                    </td>
-                </tr>
-            `;
-        }).join("");
-    }
-
-    document.querySelectorAll(".filter-chip").forEach(btn => {
-        btn.addEventListener("click", () => {
-            document.querySelectorAll(".filter-chip").forEach(b => b.classList.remove("active"));
-            btn.classList.add("active");
-            state.traceFilter = btn.getAttribute("data-filter") || "all";
-            renderOverviewTracesTable();
-        });
-    });
-
-    window.openTraceInWorkbench = async function(traceId) {
-        await loadTraceEverywhere(traceId);
-        window.switchTab("workbench");
-    };
-
-    async function fetchPresets() {
-        try {
-            const res = await fetch("/api/presets");
-            const data = await res.json();
-            state.presets = data.presets || [];
-            const container = document.getElementById("pipeline-preset-buttons");
-            const inputEl = document.getElementById("run-input-text");
-            if (container) {
-                container.innerHTML = state.presets.map((p, idx) => `
-                    <button class="preset-btn ${idx === 0 ? 'active' : ''}" onclick="selectDevPreset(${idx})">${escapeHtml(p.title)}</button>
-                `).join("");
-            }
-            if (state.presets[0] && inputEl && !inputEl.value) {
-                inputEl.value = state.presets[0].input_text;
-            }
-        } catch (e) {
-            console.warn(e);
-        }
-    }
-
-    window.selectDevPreset = function(idx) {
-        const p = state.presets[idx];
-        if (!p) return;
-        document.querySelectorAll(".preset-btn").forEach((b, i) => b.classList.toggle("active", i === idx));
-        const inputEl = document.getElementById("run-input-text");
-        const nameEl = document.getElementById("run-pipeline-name");
-        if (inputEl) inputEl.value = p.input_text || "";
-        if (nameEl) nameEl.value = p.id || "custom_pipeline";
-    };
-
-    const btnExecutePipeline = document.getElementById("btn-execute-pipeline");
-    if (btnExecutePipeline) {
-        btnExecutePipeline.addEventListener("click", async () => {
-            const pipelineName = document.getElementById("run-pipeline-name")?.value || "custom_pipeline";
-            const inputText = document.getElementById("run-input-text")?.value || "";
-            const injectFault = document.getElementById("run-inject-fault")?.checked ?? true;
-            const faultStep = document.getElementById("run-fault-step")?.value || "extraction";
-            const faultType = document.getElementById("run-fault-type")?.value || "hallucination";
-            const autoHeal = document.getElementById("run-auto-heal")?.checked ?? true;
-
-            try {
-                btnExecutePipeline.disabled = true;
-                btnExecutePipeline.textContent = "Executing Pipeline...";
-                const res = await fetch("/api/pipeline/run", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        pipeline_name: pipelineName,
-                        input_text: inputText,
-                        inject_fault: injectFault,
-                        fault_step: faultStep,
-                        fault_type: faultType,
-                        auto_heal: autoHeal,
-                    }),
-                });
-                const data = await res.json();
-                if (data.trace?.trace_id) {
-                    await loadTraceEverywhere(data.trace.trace_id);
-                    window.switchTab("workbench");
-                    showToast("Execution complete — loaded in Technical Workbench");
-                }
-            } catch (e) {
-                console.error(e);
-            } finally {
-                btnExecutePipeline.disabled = false;
-                btnExecutePipeline.textContent = "Execute Pipeline & Open Technical Workbench";
-            }
-        });
-    }
-
-    async function loadRegressionWorkspace() {
-        try {
-            const [tracesRes, dsRes] = await Promise.all([
-                fetch("/api/traces?limit=50"),
-                fetch("/api/dataset"),
-            ]);
-            const traces = await tracesRes.json();
-            const dsData = await dsRes.json();
-
-            const fbSelect = document.getElementById("fb-trace-select");
-            if (fbSelect) {
-                fbSelect.innerHTML = traces.map(t =>
-                    `<option value="${t.trace_id}">${t.trace_id.slice(0, 10)}... — ${t.pipeline_name}</option>`
-                ).join("");
-            }
-
-            const entries = Array.isArray(dsData) ? dsData : (dsData.entries || []);
-            const badge = document.getElementById("dataset-count-badge");
-            const list = document.getElementById("dataset-entries-list");
-            if (badge) badge.textContent = `${entries.length} entries`;
-            if (list) {
-                list.innerHTML = entries.map(e => `
-                    <div class="dataset-item">
-                        <strong>Span: ${escapeHtml(e.step_name)}</strong> (${escapeHtml(e.failure_type)})
-                        <div class="text-muted">${escapeHtml(e.notes || "")}</div>
-                    </div>
-                `).join("") || `<div class="empty-hint">No dataset entries yet.</div>`;
-            }
-        } catch (e) {
-            console.error(e);
-        }
-    }
-
-    const btnRunBenchmark = document.getElementById("btn-run-benchmark");
-    if (btnRunBenchmark) {
-        btnRunBenchmark.addEventListener("click", async () => {
-            try {
-                btnRunBenchmark.disabled = true;
-                btnRunBenchmark.textContent = "Running Benchmark...";
-                const res = await fetch("/api/benchmark/self-heal", { method: "POST" });
-                const data = await res.json();
-                document.getElementById("bm-before-score").textContent = formatScore(data.before_avg_score);
-                document.getElementById("bm-after-score").textContent = formatScore(data.after_avg_score);
-                document.getElementById("bm-delta-score").textContent = `+${formatScore(data.score_delta)}`;
-                document.getElementById("bm-cases-fixed").textContent = `${data.cases_fixed ?? 0} / ${data.total_cases_evaluated ?? 0}`;
-                showToast("Self-healing benchmark complete");
-            } catch (e) {
-                console.error(e);
-            } finally {
-                btnRunBenchmark.disabled = false;
-                btnRunBenchmark.textContent = "Run Self-Healing Benchmark";
-            }
-        });
-    }
-
-    const btnExportJsonl = document.getElementById("btn-export-jsonl");
-    if (btnExportJsonl) {
-        btnExportJsonl.addEventListener("click", () => {
-            window.open("/api/dataset/export", "_blank");
-        });
-    }
-
-    // =========================================================================
-    // INITIALIZATION
-    // =========================================================================
-    fetchSystemStatus();
-    initApp();
-});
+  });
+  $("run-button").addEventListener("click", run);
+  $("download-proofread").addEventListener("click", async () => {
+    if (!proofreadingResult) return;
+    try {
+      $("download-proofread").disabled = true;
+      const isWord = proofreadingResult.source_format === "docx";
+      const response = await fetch(isWord ? "/api/documents/export-docx-pdf" : "/api/documents/proofread-pdf", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(isWord ? { docx_base64: proofreadingResult.docx_base64 } : { text: proofreadingResult.corrected_text, edits: proofreadingResult.edits.map(({ original, replacement, reason }) => ({ original, replacement, reason })) }),
+      });
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.detail || "PDF export failed. Please try again.");
+      }
+      const url = URL.createObjectURL(await response.blob());
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "proofread-document.pdf";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+    } catch (error) { setMessage(error.message, true); }
+    finally { $("download-proofread").disabled = false; }
+  });
+  $("download-docx").addEventListener("click", () => {
+    if (!proofreadingResult?.docx_base64) return;
+    const bytes = Uint8Array.from(atob(proofreadingResult.docx_base64), char => char.charCodeAt(0));
+    const url = URL.createObjectURL(new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "corrected-paper.docx";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  });
+  function updateFormattingOptions() {
+    $("formatting-options").classList.toggle("hidden", currentTask() !== "proofread" || !uploadedDocument?.file.name.toLowerCase().endsWith(".docx"));
+    $("output-options").classList.toggle("hidden", currentTask() !== "proofread");
+    $("writing-model-options").classList.toggle("hidden", currentTask() !== "proofread");
+    $("use-text-only").classList.toggle("hidden", !uploadedDocument);
+  }
+  $("analysis-mode").addEventListener("change", () => {
+    renderPresets();
+    updateFormattingOptions();
+    setBusy(false);
+    invalidateResult();
+  });
+  $("writing-provider").addEventListener("change", () => {
+    $("writing-provider-note").textContent = $("writing-provider").value === "gemini"
+      ? "Document text is sent to Google for proofreading."
+      : "";
+  });
+  ["pdf-output-no", "pdf-output-yes"].forEach(id => $(id).addEventListener("change", updateDownloadOptions));
+  $("input-text").addEventListener("input", invalidateResult);
+  $("use-text-only").addEventListener("click", () => {
+    uploadedDocument = null;
+    $("document-file").value = "";
+    invalidateResult();
+    updateFormattingOptions();
+    $("file-message").textContent = "Using the text shown above. Any PDF download will use a new layout.";
+  });
+  $("document-file").addEventListener("change", async event => {
+    uploadedDocument = null;
+    updateFormattingOptions();
+    const file = event.target.files[0];
+    if (!file) return;
+    if (file.size > 10 * 1024 * 1024) return setMessage("Choose a file smaller than 10 MB.", true);
+    invalidateResult();
+    setBusy(true, "Reading document…");
+    $("file-message").textContent = "Reading document…";
+    try {
+      const doc = await request(`/api/documents/parse?filename=${encodeURIComponent(file.name)}`, {
+        method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: file,
+      });
+      $("input-text").value = doc.text;
+      uploadedDocument = { file, text: doc.text };
+      updateFormattingOptions();
+      $("file-message").textContent = `${doc.filename} · ${doc.char_count.toLocaleString()} characters. ${doc.warnings.join(" ")}`;
+      setMessage("Document loaded. Choose an analysis mode and run.");
+    } catch (error) {
+      $("file-message").textContent = "File could not be loaded.";
+      setMessage(error.message, true);
+    } finally { setBusy(false); }
+  });
+  $("upload-pdf").addEventListener("click", () => {
+    $("document-file").accept = ".pdf";
+    $("document-file").click();
+  });
+  $("upload-word").addEventListener("click", () => {
+    $("document-file").accept = ".docx";
+    $("document-file").click();
+  });
+  $("benchmark-button").addEventListener("click", benchmark);
+  $("developer-toggle").addEventListener("click", () => setDeveloperMode(!state.developerMode));
+  $("inject-fault").addEventListener("change", () => { $("fault-step").hidden = !$("inject-fault").checked; });
+  $("inject-fault").checked = false;
+  $("fault-step").hidden = true;
+  setDeveloperMode(state.developerMode);
+  Promise.all([loadStatus(), loadPresets(), loadTraces()]).catch(() => {});
+})();

@@ -111,6 +111,10 @@ class TestRootCauseEngine:
         
         # Very low score = high RCC (0.6 * 0.8 = 0.48)
         assert rcc > 0.4
+
+    def test_original_four_signal_rcc_formula(self):
+        engine = RootCauseEngine()
+        assert engine._calculate_rcc(0.65, 1.0, 0.85, 0.70) == pytest.approx(0.835)
     
     def test_rcc_with_propagation(self):
         """Test RCC considers propagation impact."""

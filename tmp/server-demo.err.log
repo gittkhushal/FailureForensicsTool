@@ -1,0 +1,72 @@
+INFO:     Started server process [31600]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+JSON parse attempt 1/2 failed: Unable to extract valid JSON from response. Response: {
+  "entities": [
+    {
+      "type": "person",
+      "context": "Patient: Robert H. Miller",
+      "name": "Robert H. Miller"
+    },
+    {
+      "type": "person",
+      "context": "Patient: Robert H....
+JSON parse attempt 1/2 failed: Unable to extract valid JSON from response. Response: {
+  "entities": [
+    {
+      "type": "person",
+      "context": "IAM role 'dev-deployer-role'"
+    },
+    {
+      "type": "person",
+      "context": "svc-billing-service"
+    },
+    {
+      "type": "...
+JSON parse attempt 1/2 failed: Unable to extract valid JSON from response. Response: {
+  "entities": [
+    {
+      "type": "person",
+      "context": "IAM role 'dev-deployer-role'"
+    },
+    {
+      "type": "organization",
+      "context": "AWS us-east-1 VPC Production Cluster"
+    }...
+JSON parse attempt 2/2 failed: Unable to extract valid JSON from response. Response: {
+  "entities": [
+    {
+      "type": "person",
+      "context": "AWS us-east-1 VPC Production Cluster"
+    },
+    {
+      "type": "organization",
+      "context": "AWS"
+    },
+    {
+      "type": "or...
+Failed to parse JSON after 2 attempts. Last response: {
+  "entities": [
+    {
+      "type": "person",
+      "context": "AWS us-east-1 VPC Production Cluster"
+    },
+    {
+      "type": "organization",
+      "context": "AWS"
+    },
+    {
+      "type": "or...
+LLM extraction failed: Failed to parse JSON after 2 attempts. Last response: {
+  "entities": [
+    {
+      "type": "person",
+      "context": "AWS us-east-1 VPC Production Cluster"
+    },
+    {
+      "type": "organization",
+      "context": "AWS"
+    },
+    {
+      "type": "or..., using fallback

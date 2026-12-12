@@ -1,0 +1,74 @@
+INFO:     Started server process [12700]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+JSON parse attempt 1/2 failed: Unable to extract valid JSON from response. Response: {
+  "entities": [
+    {
+      "type": "person",
+      "context": "Patient: Robert H. Miller"
+    },
+    {
+      "type": "person",
+      "context": "Robert H. Miller"
+    },
+    {
+      "type": "person...
+JSON parse attempt 2/2 failed: Unable to extract valid JSON from response. Response: {
+  "entities": [
+    {
+      "type": "person",
+      "context": "Patient: Robert H. Miller"
+    },
+    {
+      "type": "person",
+      "context": "Robert H. Miller"
+    },
+    {
+      "type": "person...
+Failed to parse JSON after 2 attempts. Last response: {
+  "entities": [
+    {
+      "type": "person",
+      "context": "Patient: Robert H. Miller"
+    },
+    {
+      "type": "person",
+      "context": "Robert H. Miller"
+    },
+    {
+      "type": "person...
+LLM extraction failed: Failed to parse JSON after 2 attempts. Last response: {
+  "entities": [
+    {
+      "type": "person",
+      "context": "Patient: Robert H. Miller"
+    },
+    {
+      "type": "person",
+      "context": "Robert H. Miller"
+    },
+    {
+      "type": "person..., using fallback
+Failure detected in classification: score=0.50
+Failure detected in summarization: score=0.50
+Intake failed: Input document cannot be empty
+Step intake failed: Input document cannot be empty
+Pipeline failed: Input document cannot be empty
+Pipeline execution failed: Input document cannot be empty
+Case eb421ca5-b7c9-4a66-8568-a133094e31c4 failed: Input document cannot be empty
+Intake failed: Input document cannot be empty
+Step intake failed: Input document cannot be empty
+Pipeline failed: Input document cannot be empty
+Pipeline execution failed: Input document cannot be empty
+Case case_triage_escalation_02 failed: Input document cannot be empty
+Intake failed: Input document cannot be empty
+Step intake failed: Input document cannot be empty
+Pipeline failed: Input document cannot be empty
+Pipeline execution failed: Input document cannot be empty
+Case eb421ca5-b7c9-4a66-8568-a133094e31c4 failed: Input document cannot be empty
+Intake failed: Input document cannot be empty
+Step intake failed: Input document cannot be empty
+Pipeline failed: Input document cannot be empty
+Pipeline execution failed: Input document cannot be empty
+Case case_triage_escalation_02 failed: Input document cannot be empty

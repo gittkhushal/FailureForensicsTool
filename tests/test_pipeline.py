@@ -270,6 +270,13 @@ class TestPipelineExecution:
         assert len(trace.spans) == 4
         assert trace.output_data is not None
         assert trace.total_latency_ms > 0
+        # Downstream prompts retain source grounding plus upstream artifacts.
+        classification_prompt = mock_generate_json.call_args_list[1].args[0]
+        summary_prompt = mock_generate_json.call_args_list[2].args[0]
+        assert "Test document for processing" in classification_prompt
+        assert "Upstream extraction output" in classification_prompt
+        assert "Original document" in summary_prompt
+        assert "Test document for processing" in summary_prompt
 
 
 class TestPipelineRunner:

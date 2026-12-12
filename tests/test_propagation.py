@@ -107,13 +107,24 @@ class TestPropagationAnalyzer:
         
         ps = analyzer._calculate_propagation_score(span1, span2, trace)
         
-        # Should have positive PS due to score drop
+        # Original baseline-degradation model: (0.8 - 0.5) * 1 * confidence.
         assert ps > 0.0
-        # Score drop of 0.5
-        assert ps >= 0.45  # With distance factor applied
+        assert ps == pytest.approx(0.3)
+
+    def test_original_aggregate_formula_uses_baseline_path_factor_and_confidence(self):
+        analyzer = PropagationAnalyzer(baseline_scores={"step2": 0.85, "step3": 0.80})
+        trace = Trace(trace_id="t1", pipeline_name="test")
+        source = Span(span_id="s1", trace_id="t1", step_name="step1", step_index=0, judge_score=0.35)
+        target1 = Span(span_id="s2", trace_id="t1", step_name="step2", step_index=1, judge_score=0.35, confidence=0.9)
+        target2 = Span(span_id="s3", trace_id="t1", step_name="step3", step_index=2, judge_score=0.25, confidence=0.9)
+        for span in (source, target1, target2):
+            trace.add_span(span)
+        score = analyzer._calculate_propagation_score(source, [target1, target2], trace)
+        # (0.50 + 0.55) * (1 + (2 - 1)*0.1) * 0.9 = 1.0395, capped at 1.
+        assert score == 1.0
     
-    def test_distance_decay(self):
-        """Test that distance reduces propagation influence."""
+    def test_path_formula_does_not_invent_distance_decay(self):
+        """The original PS model uses downstream count, not step distance."""
         analyzer = PropagationAnalyzer()
         
         trace = Trace(trace_id="t1", pipeline_name="test")
@@ -133,8 +144,7 @@ class TestPropagationAnalyzer:
         ps_adjacent = analyzer._calculate_propagation_score(span1, span_adjacent, trace)
         ps_distant = analyzer._calculate_propagation_score(span1, span_distant, trace)
         
-        # Adjacent should have higher propagation than distant
-        assert ps_adjacent > ps_distant
+        assert ps_adjacent == ps_distant
     
     def test_aggregation(self):
         """Test propagation score aggregation."""
@@ -236,5 +246,11 @@ class TestPropagationEdgeCases:
         
         ps = analyzer._calculate_propagation_score(span1, span2, trace)
         
-        # Should use default score of 0.5
-        assert 0.0 <= ps <= 1.0
+        # Unscored pairs contribute no path.
+        assert ps == 0.0
+
+    def test_joint_failure_continues_across_equal_scores(self):
+        trace = Trace(trace_id="t", pipeline_name="test")
+        u = Span(span_id="u", trace_id="t", step_name="u", step_index=0, judge_score=0.4)
+        v = Span(span_id="v", trace_id="t", step_name="v", step_index=1, judge_score=0.399)
+        assert PropagationAnalyzer()._calculate_propagation_score(u,v,trace) == pytest.approx(.8 - .399)

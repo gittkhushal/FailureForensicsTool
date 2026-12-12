@@ -1,0 +1,86 @@
+INFO:     Started server process [11560]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+JSON parse attempt 1/2 failed: Unable to extract valid JSON from response. Response: {
+  "entities": [
+    {
+      "type": "organization",
+      "context": "Q3 revenue"
+    },
+    {
+      "type": "organization",
+      "context": "GAAP reported a $42.8 million loss"
+    },
+    {
+      ...
+Failure detected in extraction: score=0.30
+Failure detected in summarization: score=0.40
+Failure detected in classification: score=0.40
+JSON parse attempt 1/2 failed: Unable to extract valid JSON from response. Response: {
+  "entities": [
+    {
+      "type": "organization",
+      "context": "Q3 revenue"
+    },
+    {
+      "type": "organization",
+      "context": "GAAP reported"
+    },
+    {
+      "type": "organization...
+Failure detected in summarization: score=0.40
+JSON parse attempt 1/2 failed: Unable to extract valid JSON from response. Response: {
+  "entities": [
+    {"name": "NEXUS DYNAMICS CORP", "type": "Organization", "context": "Company reporting financial performance"},
+    {"name": "NASDAQ", "type": "StockExchange", "context": "Stock t...
+JSON parse attempt 1/2 failed: Unable to extract valid JSON from response. Response: {
+  "entities": [
+    {
+      "type": "organization",
+      "context": "Nexus Dynamics",
+      "name": "Nexus Dynamics"
+    },
+    {
+      "type": "organization",
+      "context": "NASDAQ",
+      "nam...
+JSON parse attempt 2/2 failed: Unable to extract valid JSON from response. Response: {
+  "entities": [
+    {
+      "type": "Person",
+      "context": "Nexus Dynamics"
+    },
+    {
+      "type": "Organization",
+      "context": "Nexus Dynamics"
+    },
+    {
+      "type": "Person",
+    ...
+Failed to parse JSON after 2 attempts. Last response: {
+  "entities": [
+    {
+      "type": "Person",
+      "context": "Nexus Dynamics"
+    },
+    {
+      "type": "Organization",
+      "context": "Nexus Dynamics"
+    },
+    {
+      "type": "Person",
+    ...
+LLM extraction failed: Failed to parse JSON after 2 attempts. Last response: {
+  "entities": [
+    {
+      "type": "Person",
+      "context": "Nexus Dynamics"
+    },
+    {
+      "type": "Organization",
+      "context": "Nexus Dynamics"
+    },
+    {
+      "type": "Person",
+    ..., using fallback

@@ -1,0 +1,13 @@
+JSON parse attempt 1/2 failed: Unable to extract valid JSON from response. Response: {
+  "entities": [
+    {
+      "type": "person",
+      "context": "Shipping log for lot 3103"
+    },
+    {
+      "type": "place",
+      "context": "lot 3103"
+    },
+    {
+      "type": "organization",
+...

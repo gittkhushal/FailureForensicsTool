@@ -1,0 +1,227 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\clip}{\operatorname{clip}_{[0,1]}}
+\newcommand{\tool}{FailureForensicsTool}
+
+\begin{document}
+
+\title{FailureForensicsTool: Semantic Failure Diagnosis and Guarded Repair in Language Model Pipelines}
+
+\author{
+\IEEEauthorblockN{Nayan Nagendra, Khushal Nagpure, Om Agarwal, Rajnee Padwal}
+\IEEEauthorblockA{Department of Computer Engineering\\
+Vishwakarma Institute of Technology\\
+Pune, India}
+% Add the authors' verified email addresses here when available.
+}
+\maketitle
+
+\begin{abstract}
+Multi-step language model applications can return fluent but incorrect results without raising execution errors. An unsupported extraction can influence classification and summarization, while conventional execution telemetry alone does not establish semantic correctness. This paper presents FailureForensicsTool, a prototype that combines span-level tracing, model-based evaluation, heuristic propagation scoring, root-candidate ranking, and guarded repair. The framework records intermediate inputs and outputs, associates quality assessments with individual stages, and exposes diagnostic evidence through a developer interface. A document-writing application extends the framework with bounded text processing, preservation checks, iterative correction, and downloadable artifacts. Evaluation combines focused software verification with saved local-model regression observations. All 63 selected software tests passed. A small writing regression artifact contains all 20 expected sentence strings, including four clean controls. A separate 13,039-character stress example records 44 edits, but only nine of ten parts pass review and the document remains partially verified. These findings demonstrate operational feasibility and explicit handling of incomplete verification; they do not establish general proofreading accuracy or causal identification. The prototype provides a basis for studying observable and reversible repair in language model workflows.
+\end{abstract}
+
+\begin{IEEEkeywords}
+large language models, semantic evaluation, execution tracing, failure diagnosis, document proofreading, guarded repair
+\end{IEEEkeywords}
+
+\section{Introduction}
+Applications increasingly compose large language model (LLM) calls into workflows that extract information, assign labels, and produce summaries. Each stage may execute successfully while producing content that is unsupported, incomplete, or inconsistent with its input. Subsequent stages can reuse this content and generate a plausible final answer. Consequently, a successful request and a low response latency do not establish that the application has preserved the meaning of the source.
+
+Distributed tracing provides a useful foundation for recording execution relationships and latency, as illustrated by Dapper~\cite{dapper}. Semantic evaluation requires additional evidence about the content exchanged between stages. A final-output score can identify an unsatisfactory result, but without intermediate observations it may provide little guidance about where to intervene. For example, a financial summary may confuse increased revenue with profitability because an earlier extraction omitted a restructuring charge.
+
+\tool{} addresses this diagnostic problem through a shared record of execution, evaluation, and repair. The demonstration pipeline performs intake, extraction, classification, and summarization. A second application processes document prose through correction and review stages. Both applications expose technical evidence to developers while providing task-oriented results to clients.
+
+The contributions of this prototype are threefold:
+\begin{itemize}
+\item An integrated representation that associates intermediate outputs, model assessments, failure records, and repair attempts with ordered execution spans.
+\item Explicit, inspectable heuristics for downstream degradation and root-candidate ranking, with their assumptions and interpretive limits documented.
+\item A guarded document-editing workflow that connects corrections to preservation checks, review outcomes, and downloadable artifacts.
+\end{itemize}
+The evaluation emphasizes implementation behavior and bounded regression observations. It does not claim a calibrated probability of correctness, universal error removal, or superiority over existing observability systems.
+
+\section{Related Work}
+\subsection{Tracing and Semantic Assessment}
+Dapper describes distributed tracing as an infrastructure for observing behavior across service boundaries~\cite{dapper}. Our prototype adopts the trace-and-span abstraction and adds application-specific semantic assessments. This extension does not imply that tracing systems cannot carry custom annotations; the distinction is the explicit evaluation and repair workflow built around those annotations.
+
+G-Eval uses LLM-based assessment to evaluate generated text and investigates alignment with human judgments~\cite{geval}. Zheng \emph{et al.} examine LLM judges and document limitations including position, verbosity, and self-enhancement biases~\cite{judge}. These studies motivate structured evaluation while cautioning against treating a judge score as ground truth. In our system, scores support diagnosis and control flow, and the reviewer remains fallible.
+
+\subsection{Iterative Refinement}
+Self-Refine generates feedback and revises an initial output through repeated model calls without additional model training~\cite{selfrefine}. Our writing workflow similarly separates generation, review, and revision. Its engineering emphasis is on traceability, edit anchoring, protected-content checks, and explicit rejection or incomplete-verification states. We evaluate these mechanisms as a prototype integration rather than claiming that iterative self-feedback itself is a new method.
+
+\section{System Architecture}
+Fig.~\ref{fig:architecture} summarizes the architecture. A FastAPI service connects a browser interface to pipeline execution, evaluation, and persistence. Python and Pydantic models define the trace and result schemas. SQLite repositories store traces, spans, failures, propagation records, root-cause analyses, evaluation cases, and regression runs. A secondary Streamlit interface provides an additional inspection surface.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+ node distance=3.5mm,
+ box/.style={draw,rounded corners=1pt,align=center,text width=7.3cm,minimum height=7mm,font=\footnotesize},
+ flow/.style={-{Latex[length=2mm]},thick}]
+\node[box] (input) {Client interface: text, PDF, or Word input};
+\node[box,below=of input] (processing) {Input validation and extraction\\Task selection and bounded processing};
+\node[box,below=of processing] (execution) {Analysis: intake $\rightarrow$ extraction $\rightarrow$ classification $\rightarrow$ summary\\Writing: correction $\rightarrow$ review $\rightarrow$ guarded repair};
+\node[box,below=of execution] (diagnosis) {Span records and semantic assessments\\Failure detection, propagation scores, root candidates};
+\node[box,below=of diagnosis] (storage) {SQLite repositories and diagnostic evidence};
+\node[box,below=of storage] (output) {Client: corrected text and optional downloads\\Developer: traces, rejected edits, scores, and repair history};
+\foreach \a/\b in {input/processing,processing/execution,execution/diagnosis,diagnosis/storage,storage/output}
+\draw[flow] (\a)--(\b);
+\end{tikzpicture}
+\caption{Prototype architecture. The two task workflows share tracing and diagnostic components. Arrows summarize processing and evidence flow rather than every internal API call.}
+\label{fig:architecture}
+\end{figure}
+
+\subsection{Input and Execution}
+The analysis workflow normalizes incoming text, extracts entities and assertions, classifies the resulting content, and synthesizes a summary. Deterministic fallback behavior exists for model-generation failures, but fallback availability is distinct from semantic correctness. Preset scenarios cover clinical distraction, financial discrepancies, security-log noise, and a clean enterprise announcement. These are development scenarios rather than a representative benchmark corpus.
+
+The writing workflow accepts pasted text and supported document uploads. Its extraction limit is 250,000 characters; the application processes bounded parts rather than forwarding an entire long document to one local-model call. PDF input supplies extracted text. Word input additionally retains the original document package for conservative edits and export. Text extraction does not fully represent every page-layout feature, equation, or embedded object.
+
+\subsection{Trace Representation and Evaluation}
+A trace identifies a pipeline execution and contains an ordered span list. Each span records its step name and index, input, output, prompt, raw response, elapsed time, status, and available confidence or judge score. Storing these fields makes a proposed repair inspectable against the original intermediate content.
+
+For the analysis workflow, let $q_i\in[0,1]$ be the judge score of span $i$. A successful deterministic intake stage receives a score of one without a model evaluation. Other stages are evaluated using structured model responses containing scores, issues, and reasoning. The displayed aggregate is the rounded mean over available scores:
+\begin{equation}
+Q=\operatorname{round}\left(\frac{1}{|S|}\sum_{i\in S}q_i,2\right),
+\label{eq:aggregate}
+\end{equation}
+where $S$ contains scored spans. Evaluation failures are recorded separately; they must not be interpreted as ordinary low-quality judgments. The aggregate is a diagnostic summary, not an acceptance guarantee. In particular, including deterministic intake can raise the mean, and an aggregate does not explain which stage remains unverified.
+
+\section{Failure Diagnosis and Repair}
+\subsection{Failure Detection}
+The default semantic threshold is $\tau=0.70$. A scored span satisfying $q_i<\tau$ is a failure candidate with local severity
+\begin{equation}
+L_i=1-q_i.
+\label{eq:severity}
+\end{equation}
+Heuristic classification examines recorded errors, issue descriptions, step identity, and latency to distinguish hallucination, misclassification, propagation error, prompt failure, context loss, incomplete output, timeout, model-service error, inconsistency, and unknown cases. These labels guide inspection and repair selection; they are not independently validated annotations.
+
+\subsection{Propagation Score}
+For a failing source span $u$ and a downstream span $v$, let $d_{uv}=v-u>0$ denote their step-index distance. Define the nonnegative score drop
+\begin{equation}
+\Delta_{uv}=\max(0,q_u-q_v).
+\end{equation}
+When both spans fail but the target score does not decrease, a fallback retains a shared-failure signal:
+\begin{equation}
+g_{uv}=\begin{cases}
+(1-q_u)(1-q_v), & \Delta_{uv}=0,\ q_u<\tau,\ q_v<\tau,\\
+\Delta_{uv}, & \text{otherwise}.
+\end{cases}
+\label{eq:fallback}
+\end{equation}
+The propagation score is
+\begin{equation}
+\mathrm{PS}(u,v)=\clip\left(\frac{g_{uv}}{1+0.1d_{uv}}\right).
+\label{eq:ps}
+\end{equation}
+For positive-score paths $P^+$, the reported propagation summary is their arithmetic mean, or zero if the set is empty. The distance factor expresses a design preference for nearby steps; it is not learned from data.
+
+These scores measure patterns compatible with propagation. They cannot distinguish a transmitted error from independent mistakes using scores alone. Moreover, the fallback introduces a change in behavior when the score drop crosses zero. Threshold and weighting sensitivity therefore require empirical analysis before the scores can support stronger causal claims. The equations above assume observed scores. The low-level implementation also contains a default of 0.5 for absent scores; the writing integration excludes unscored spans from propagation analysis, and missing-score handling remains an implementation concern for general reuse.
+
+\subsection{Root-Candidate Ranking}
+For each failing candidate, define downstream impact as
+\begin{equation}
+D_u=\max_{v>u}\mathrm{PS}(u,v),
+\end{equation}
+with $D_u=0$ when no positive outgoing path exists. Root Cause Confidence (RCC) is computed as
+\begin{equation}
+\mathrm{RCC}(u)=\clip(0.6L_u+0.4D_u).
+\label{eq:rcc}
+\end{equation}
+The engine completes propagation paths for each failing candidate before sorting candidates by RCC. Despite its implementation name, RCC is a ranking score, not a calibrated probability that a span caused the final error.
+
+For an illustrative three-stage example with scores $0.40$, $0.50$, and $0.30$, the source-to-next-stage score is $0.30/1.1\approx0.273$, using the fallback. The source-to-final-stage score is $0.10/1.2\approx0.083$. The first candidate therefore receives approximately $0.469$ RCC. This example explains the calculation; it is not an experimental measurement.
+
+\subsection{Adaptive Recommendations and Regression}
+The analysis repair component maps failure categories to prompt constraints and supported decoding adjustments. Hallucination produces a grounding instruction, misclassification prompts disambiguation, and incomplete output prompts completeness. The adapter forwards supported parameters to step implementations. Routing suggestions, such as a faster model tier, still require caller support; generating a recommendation does not establish that every suggested parameter was applied.
+
+Stored evaluation cases permit baseline and adapted runs. The regression component reports average score, pass rate, fixed cases, and introduced regressions. Its acceptance rule requires a positive average score gain and no previously passing case becoming a failure. Similarity is computed against stored corrected outputs; it is not a substitute for expert semantic assessment. This paper describes that mechanism but reports no new baseline-versus-adapted experiment for the four-stage analysis pipeline.
+
+\section{Document Correction Application}
+\subsection{Bounded Correction and Review}
+The writing application divides extracted prose into parts of up to 1,400 characters. Each part undergoes narrow local agreement checks and a model correction pass. Proposed changes are converted into source-position edits, allowing repeated phrases to be distinguished. A separate model call reviews the candidate and must return a numeric score and issues anchored to candidate text. The default reviewer uses the same model as the editor in a separate call.
+
+Malformed review output or a quotation absent from the candidate receives one bounded validation retry. Continued failure marks the part unverified. A part with reported issues cannot pass solely because the reviewer assigns a high score: the implementation caps its score below the passing threshold. Up to two targeted repair attempts may follow a valid review.
+
+Let $x$ be the original part, $y$ the current candidate, and $y'$ a proposed repair. Let $I(x,y')$ indicate satisfaction of protected-content invariants, and $E(y)$ denote the review issue list. Repair acceptance requires
+\begin{equation}
+I(x,y')\ \land\ q(y')\geq q(y)\ \land\ |E(y')|\leq |E(y)|.
+\label{eq:accept}
+\end{equation}
+Rejected repairs retain the preceding candidate. This local rule differs from the strict average-gain requirement used by the analysis regression runner. Neither rule guarantees that an unreported grammatical or semantic error has been removed.
+
+\subsection{Preservation and Export}
+Protected-content checks cover numbers, units, citation markers, technical expressions, negation, and modal qualifications. They also reject newly duplicated punctuation. These checks are conservative approximations: preserving tokens does not prove preservation of every semantic relationship.
+
+For Word uploads, accepted local edits are applied to eligible text in the original document XML. Complex paragraphs and reference entries are protected. The approach retains document assets and existing structure, although changed text can alter pagination. Optional style cleanup uses existing named styles rather than reconstructing an IEEE layout. On Windows, Microsoft Word supplies the PDF conversion path. For plain text and extracted PDFs, the application generates a newly typeset output instead of reconstructing the original page layout.
+
+The client receives corrected prose, a change list, verification status, and optional downloads. Developer tools expose intermediate spans, rejected edits, review outcomes, and per-part diagnosis. Independent document parts are not connected by propagation edges merely because they appear consecutively in the source.
+
+\section{Evaluation}
+\subsection{Evidence and Protocol}
+Evaluation uses two types of evidence: a fresh focused software-test run and saved local-model writing artifacts. The selected tests cover propagation, root-candidate ranking, writing repair, Word editing, and storage. They include deterministic or mocked components and therefore establish tested software behavior rather than model accuracy.
+
+The saved writing regression runner explicitly selects \texttt{qwen2.5:7b-instruct}. It concatenates 20 short cases, comprising 16 error cases and four clean controls, and checks whether each expected string appears in the corrected document. A second saved artifact records reprocessing of a longer technical document. These artifacts are development observations from earlier runs, not repeated experiments on the current source revision. Exact model digests, random seeds, and full environment snapshots were not retained with those reports, limiting reproducibility.
+
+\begin{table}[t]
+\caption{Available Prototype Verification Evidence}
+\label{tab:results}
+\centering
+\small
+\begin{tabularx}{\columnwidth}{@{}X r@{}}
+\toprule
+Measurement & Observed result\\
+\midrule
+Focused software tests, current run & 63/63 passed\\
+Expected strings found, saved short set & 20/20\\
+Clean-control strings found, short set & 4/4\\
+Elapsed time, short set & 14.61 s\\
+Long example, extracted characters & 13,039\\
+Long example, recorded edits & 44\\
+Known agreement patterns, before/after & 27/0\\
+Long example, parts passing review & 9/10\\
+Elapsed time, long example & 165.4 s\\
+Long example, final status & Partial\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Results and Interpretation}
+Table~\ref{tab:results} summarizes the evidence. All 63 selected software tests passed in the current verification run. The saved short-set report contains all expected strings and all four clean-control strings. This is a deliberately small regression check dominated by agreement errors. Substring presence does not establish exact whole-document equivalence, absence of extra erroneous text, or a general error-correction rate. Some cases overlap with local rule coverage, so their success cannot be attributed solely to the LLM.
+
+The long example records 44 edits and elimination of 27 specifically tracked agreement patterns. However, nine of ten parts passed review and the result remained \emph{partial}: one review cited text absent from its candidate. The stored output also contains residual errors, including ``can also becomes'' and a duplicated period. Consequently, zero tracked patterns does not mean zero remaining grammar errors. The current implementation includes a subsequent punctuation rule and bounded reviewer retry; the older report does not measure their effect.
+
+The timing observations describe individual development runs. They do not isolate model loading, device contention, or network overhead, and they provide no latency distribution. Similarly, the number of edits measures activity rather than correction quality. The partial outcome is useful evidence that an incomplete verification state can reach the interface instead of being presented as fully checked output.
+
+\subsection{Threats to Validity}
+The available cases are small and development-oriented. There is no held-out, independently annotated corpus spanning document domains. The same model can edit and judge text, allowing shared blind spots. Local rules may overfit familiar constructions, while strict preservation rules may block valid corrections. Chunk boundaries can remove context required to resolve terminology and references across sections.
+
+The propagation and root-ranking metrics have not been validated against a corpus of independently established causal failures. No ablation determines whether distance decay or the selected weights improve diagnosis. Software-test counts, reference-string checks, and reviewer scores answer different questions and must not be combined into one accuracy claim. These limitations constrain the findings to prototype feasibility and observed regression behavior.
+
+\section{Future Work}
+Further evaluation should use independently reviewed corrections and already-correct controls, measuring missed errors and harmful edits separately. Cross-model review and dedicated grammar checking could reduce some shared failure modes, while ablations should isolate the effects of rules, model correction, and guarded repair. Provider changes should be evaluated on the same held-out inputs rather than assumed to improve quality.
+
+For diagnosis, controlled interventions at known stages would permit assessment of root-candidate ranking and sensitivity to thresholds and weights. For documents, future work should address cross-part context, scanned-PDF extraction, layout inspection, and stronger preservation checks. Scientific claim verification would require external evidence and domain expertise beyond the present language-editing workflow.
+
+\section{Conclusion}
+\tool{} integrates intermediate tracing, semantic assessment, heuristic failure diagnosis, and guarded repair in a working prototype. Its document application links proposed language edits to protected-content checks, review outcomes, and downloadable results. Focused software verification passed, while saved writing examples demonstrate both successful bounded checks and residual errors. The principal outcome is an inspectable correction workflow that exposes the limits of its verification. Larger independent evaluations are necessary to establish correction accuracy, causal diagnostic validity, and comparative benefit.
+
+\begin{thebibliography}{00}
+\bibitem{dapper}
+B. H. Sigelman \emph{et al.}, ``Dapper, a large-scale distributed systems tracing infrastructure,'' Google, Tech. Rep. dapper-2010-1, 2010. [Online]. Available: \url{https://research.google.com/archive/papers/dapper-2010-1.pdf}
+
+\bibitem{geval}
+Y. Liu, D. Iter, Y. Xu, S. Wang, R. Xu, and C. Zhu, ``G-Eval: NLG evaluation using GPT-4 with better human alignment,'' in \emph{Proc. Conf. Empirical Methods in Natural Language Processing}, 2023, pp. 2511--2522, doi: 10.18653/v1/2023.emnlp-main.153.
+
+\bibitem{judge}
+L. Zheng \emph{et al.}, ``Judging LLM-as-a-judge with MT-Bench and Chatbot Arena,'' \emph{Advances in Neural Information Processing Systems}, vol. 36, 2023. [Online]. Available: \url{https://arxiv.org/abs/2306.05685}
+
+\bibitem{selfrefine}
+A. Madaan \emph{et al.}, ``Self-Refine: Iterative refinement with self-feedback,'' \emph{Advances in Neural Information Processing Systems}, vol. 36, 2023. [Online]. Available: \url{https://arxiv.org/abs/2303.17651}
+\end{thebibliography}
+\end{document}

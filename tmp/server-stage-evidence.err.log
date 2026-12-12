@@ -1,0 +1,79 @@
+INFO:     Started server process [27260]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+JSON parse attempt 1/2 failed: Unable to extract valid JSON from response. Response: {
+  "entities": [
+    {
+      "type": "Person",
+      "context": "CEO"
+    },
+    {
+      "type": "Place",
+      "context": "Q3"
+    },
+    {
+      "type": "Organization",
+      "context": "Q3 revenue...
+JSON parse attempt 1/2 failed: Unable to extract valid JSON from response. Response: {
+  "entities": [
+    {
+      "type": "person",
+      "context": "Q3 revenue"
+    },
+    {
+      "type": "organization",
+      "context": "Q3 revenue"
+    },
+    {
+      "type": "organization",
+      ...
+JSON parse attempt 2/2 failed: Unable to extract valid JSON from response. Response: {
+  "entities": [
+    {
+      "type": "person",
+      "context": "Q3 revenue"
+    },
+    {
+      "type": "organization",
+      "context": "Q3 revenue"
+    },
+    {
+      "type": "organization",
+      ...
+Failed to parse JSON after 2 attempts. Last response: {
+  "entities": [
+    {
+      "type": "person",
+      "context": "Q3 revenue"
+    },
+    {
+      "type": "organization",
+      "context": "Q3 revenue"
+    },
+    {
+      "type": "organization",
+      ...
+LLM extraction failed: Failed to parse JSON after 2 attempts. Last response: {
+  "entities": [
+    {
+      "type": "person",
+      "context": "Q3 revenue"
+    },
+    {
+      "type": "organization",
+      "context": "Q3 revenue"
+    },
+    {
+      "type": "organization",
+      ..., using fallback
+Failure detected in extraction: score=0.50
+JSON parse attempt 1/2 failed: Unable to extract valid JSON from response. Response: {
+  "entities": [
+    {
+      "type": "person",
+      "context": "Q3 revenue rose 18.4% year over year to $842.5 million."
+    },
+    {
+      "type": "organization",
+      "context": "Q3 revenue rose ...

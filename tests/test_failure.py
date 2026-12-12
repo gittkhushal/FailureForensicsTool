@@ -91,6 +91,16 @@ class TestFailureDetector:
         # Severity = 1.0 - 0.3 = 0.7
         assert abs(failures[0].severity - 0.7) < 0.01
 
+    def test_detector_reports_judge_outage_as_llm_error(self):
+        trace = Trace(trace_id="t1", pipeline_name="test")
+        trace.add_span(Span(span_id="s1", trace_id="t1", step_name="extraction", step_index=0))
+        trace.metadata["evaluation_errors"] = [{"span_id": "s1", "error": "Ollama unavailable"}]
+
+        failures = FailureDetector().detect(trace)
+
+        assert len(failures) == 1
+        assert failures[0].failure_type == FailureType.LLM_ERROR
+
 
 class TestFailureClassifier:
     """Test failure classification engine."""
@@ -118,7 +128,7 @@ class TestFailureClassifier:
         
         classified = classifier.classify(failure, trace)
         
-        assert classified == FailureType.EXTRACTION_HALLUCINATION
+        assert classified == FailureType.UNKNOWN
     
     def test_classifier_classification_failure(self):
         """Test classification of classification failures."""
@@ -207,7 +217,7 @@ class TestFailureClassifier:
         
         classified = classifier.classify_batch(failures, trace)
         
-        assert classified[0].failure_type == FailureType.EXTRACTION_HALLUCINATION
+        assert classified[0].failure_type == FailureType.UNKNOWN
         assert classified[1].failure_type == FailureType.MISCLASSIFICATION
 
 
@@ -237,4 +247,4 @@ class TestIntegration:
         classifier = FailureClassifier()
         classified = classifier.classify_batch(failures, trace)
         
-        assert classified[0].failure_type == FailureType.EXTRACTION_HALLUCINATION
+        assert classified[0].failure_type == FailureType.UNKNOWN

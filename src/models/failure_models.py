@@ -16,8 +16,10 @@ from enum import Enum
 class FailureType(str, Enum):
     """Categories of detected failures."""
     EXTRACTION_HALLUCINATION = "extraction_hallucination"
+    HALLUCINATION = "extraction_hallucination"
     MISCLASSIFICATION = "misclassification"
     PROPAGATION_ERROR = "propagation_error"
+    CASCADING_ERROR = "propagation_error"
     PROMPT_FAILURE = "prompt_failure"
     CONTEXT_LOSS = "context_loss"
     INCOMPLETE_OUTPUT = "incomplete_output"
@@ -74,6 +76,7 @@ class PropagationAnalysis(BaseModel):
     # Metrics
     overall_propagation_score: float = Field(default=0.0, ge=0.0, le=1.0, description="Aggregate PS")
     amplification: float = Field(default=1.0, ge=0.0, description="Error amplification factor")
+    formula_components: Dict[str, Any] = Field(default_factory=dict, description="PS formula inputs and intermediate values")
     
     created_at: datetime = Field(default_factory=datetime.now, description="Analysis timestamp")
 
@@ -87,6 +90,10 @@ class RootCauseCandidate(BaseModel):
     confidence: float = Field(ge=0.0, le=1.0, description="Confidence score")
     local_severity: float = Field(ge=0.0, le=1.0, description="Local severity")
     downstream_impact: float = Field(ge=0.0, le=1.0, description="Downstream impact")
+    judge_confidence: float = Field(default=0.0, ge=0.0, le=1.0, description="Judge confidence signal")
+    evidence_strength: float = Field(default=0.0, ge=0.0, le=1.0, description="Evidence strength signal")
+    downstream_evidence: float = Field(default=0.0, ge=0.0, le=1.0, description="Observed link between candidate output and downstream outputs")
+    ranking_score: float = Field(default=0.0, ge=0.0, le=1.0, description="RCC combined with observed downstream evidence")
     reasoning: str = Field(default="", description="Why this is a candidate")
     
     def __getitem__(self, item: str) -> Any:
@@ -95,7 +102,7 @@ class RootCauseCandidate(BaseModel):
 
 
 class RootCauseAnalysis(BaseModel):
-    """Root cause identification and confidence."""
+    """Ranked root-candidate analysis."""
     model_config = ConfigDict(arbitrary_types_allowed=True)
     
     analysis_id: str = Field(..., description="Unique analysis ID")
@@ -105,7 +112,7 @@ class RootCauseAnalysis(BaseModel):
     # Root cause
     root_span_id: str = Field(..., description="Identified root cause span")
     root_step_name: str = Field(..., description="Identified root cause step name")
-    root_cause_confidence: float = Field(default=0.5, ge=0.0, le=1.0, description="RCC score")
+    root_cause_confidence: float = Field(default=0.5, ge=0.0, le=1.0, description="Root Candidate Score (legacy storage field)")
     
     # Evidence
     reasoning: str = Field(default="", description="Explanation of analysis")

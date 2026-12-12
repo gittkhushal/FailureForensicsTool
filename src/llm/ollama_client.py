@@ -166,6 +166,8 @@ class OllamaClient:
         top_p: float = 0.9,
         stream: bool = False,
         retry_count: int = 0,
+        format: str | dict | None = None,
+        num_predict: int = 512,
     ) -> str:
         """
         Generate text using Ollama with exponential backoff retry.
@@ -176,6 +178,8 @@ class OllamaClient:
             top_p: Top-p sampling parameter
             stream: Whether to stream response
             retry_count: Internal retry counter (for recursion)
+            format: Output format ('json' or None)
+            num_predict: Maximum tokens to generate (prevents infinite generation)
             
         Returns:
             Generated text
@@ -203,9 +207,12 @@ class OllamaClient:
                     "temperature": temperature,
                     "top_p": top_p,
                     "num_gpu": 99 if self.use_gpu else 0,
-                    "num_ctx": 1024,
+                    "num_ctx": 2048,
+                    "num_predict": num_predict,
                 },
             }
+            if format:
+                payload["format"] = format
             response = requests.post(
                 f"{self.base_url}/api/generate",
                 json=payload,
@@ -223,7 +230,7 @@ class OllamaClient:
                     self.logger.info(f"Retrying after {backoff}s backoff")
                     time.sleep(backoff)
                     return self.generate(
-                        prompt, temperature, top_p, stream, retry_count + 1
+                        prompt, temperature, top_p, stream, retry_count + 1, format, num_predict
                     )
                 raise OllamaGenerationError("Generated empty response after retries")
             
@@ -236,7 +243,7 @@ class OllamaClient:
                 self.logger.warning(f"Timeout, retrying after {backoff}s")
                 time.sleep(backoff)
                 return self.generate(
-                    prompt, temperature, top_p, stream, retry_count + 1
+                    prompt, temperature, top_p, stream, retry_count + 1, format, num_predict
                 )
             raise OllamaGenerationError(f"Timeout after {self.max_retries} retries")
         except requests.RequestException as e:
@@ -245,7 +252,7 @@ class OllamaClient:
                 self.logger.warning(f"Request failed: {e}, retrying after {backoff}s")
                 time.sleep(backoff)
                 return self.generate(
-                    prompt, temperature, top_p, stream, retry_count + 1
+                    prompt, temperature, top_p, stream, retry_count + 1, format, num_predict
                 )
             error_msg = f"Failed to generate after {self.max_retries} attempts: {e}"
             self.logger.error(error_msg)
@@ -257,6 +264,8 @@ class OllamaClient:
         temperature: float = 0.3,
         top_p: float = 0.9,
         max_attempts: int = 3,
+        num_predict: int = 512,
+        schema: Optional[dict] = None,
     ) -> Dict[str, Any]:
         """
         Generate JSON response using Ollama with robust parsing.
@@ -286,6 +295,8 @@ class OllamaClient:
                     json_prompt,
                     temperature=temperature,
                     top_p=top_p,
+                    format=schema or "json",
+                    num_predict=num_predict,
                 )
                 
                 # Try to extract JSON from response

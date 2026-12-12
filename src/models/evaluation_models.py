@@ -40,6 +40,10 @@ class JudgeResult(BaseModel):
     passed: bool = Field(default=True, description="Meets quality threshold")
     issues: List[str] = Field(default_factory=list, description="Identified issues")
     reasoning: str = Field(default="", description="Judge reasoning")
+    evaluation_error: Optional[str] = Field(
+        default=None,
+        description="Infrastructure error that prevented semantic evaluation",
+    )
     
     # Metadata
     model_used: str = Field(default="qwen2.5:7b-instruct", description="LLM model name")
@@ -140,6 +144,9 @@ class ImprovementReport(BaseModel):
     adapted_avg_score: float = Field(default=0.0)
     score_gain: float = Field(default=0.0)
     cases_fixed: int = Field(default=0)
+    regressions_introduced: int = Field(default=0, description="Previously passing cases that failed after adaptation")
+    adaptation_accepted: bool = Field(default=False, description="Whether the safety gate accepted the adaptation")
+    rollback_reason: Optional[str] = Field(default=None, description="Why the adaptation was rejected")
     recommendations_applied: List[AdaptiveRecommendation] = Field(default_factory=list)
     detailed_results: List[Dict[str, Any]] = Field(default_factory=list)
     generated_at: datetime = Field(default_factory=datetime.now)

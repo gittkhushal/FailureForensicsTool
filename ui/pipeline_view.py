@@ -66,7 +66,7 @@ def render():
             auto_evaluate = st.checkbox(
                 "🔍 Auto-Evaluate & Diagnose Failures",
                 value=True,
-                help="Run LLM-as-Judge, detect semantic failures, and compute Root Cause Confidence in real-time."
+                help="Run LLM-as-Judge, detect semantic failures, and compute Root Candidate Score in real-time."
             )
             auto_heal = st.checkbox(
                 "🔄 Auto-Heal & Correct Failures",
@@ -257,7 +257,7 @@ def render():
                 st.error(
                     f"⚠️ **{len(failures)} Failure(s) Identified!** "
                     f"Root Cause: `{root_cause.root_step_name if root_cause else failures[0].step_name}` | "
-                    f"Confidence: `{root_cause.root_cause_confidence:.1% if root_cause else 'N/A'}`"
+                    f"Root candidate score: `{format(root_cause.root_cause_confidence, '.3f') if root_cause else 'N/A'}`"
                 )
                 
                 col_d1, col_d2 = st.columns(2)
